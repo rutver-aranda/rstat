@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RStat · Asesor de Diseño Experimental y Análisis Estadístico</title>
+  <title>RStat · Sistema Experto de Diseño Experimental y Análisis Estadístico</title>
 
-  <!-- Google Fonts: Tipografía editorial académica -->
+  <!-- Tipografía académica y de interfaz SaaS -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -22,73 +22,107 @@
             mono: ['"JetBrains Mono"', 'monospace'],
           },
           colors: {
-            paper: '#F5F7F5',
-            cardBorder: '#DCE3E0',
+            appBg: '#F3F6F5',
+            surface: '#FFFFFF',
+            borderSubtle: '#DCE4E1',
             ink: '#1E293B',
-            slateDeep: '#0F2942',
-            forest: '#1B5E4B',
+            navy: '#0F2942',
+            navyLight: '#1B3B5A',
+            forest: '#14533E',
+            forestMid: '#1E6F54',
             forestSoft: '#ECFDF5',
-            amberText: '#B45309',
-            amberBg: '#FEF3C7',
+            amberWarm: '#B45309',
+            amberSoft: '#FEF3C7',
             brickRed: '#991B1B',
-            brickBg: '#FEE2E2',
+            brickSoft: '#FEE2E2',
           }
         }
       }
     };
   </script>
 
-  <!-- ExcelJS vía CDN para generación de .xlsx real con celdas bloqueadas y validación -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+  <!-- ExcelJS vía CDN para generación y auditoría de archivos .xlsx -->
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 
   <style>
     body {
-      background-color: #F5F7F5;
+      background-color: #F3F6F5;
       color: #1E293B;
-      font-size: 16px;
+      font-size: 15.5px;
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
-    .option-card {
-      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+
+    /* Tarjetas interactivas estilo App Tiles */
+    .app-tile {
+      transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .option-card:hover {
+    .app-tile:hover {
       border-color: #94A3B8;
-      background-color: #F8FAFC;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(15, 41, 66, 0.05);
     }
-    .option-card.selected {
-      border-color: #1B5E4B;
-      background-color: #F0F7F4;
-      box-shadow: inset 0 0 0 1px #1B5E4B;
+    .app-tile.selected {
+      border-color: #14533E;
+      background-color: #F2F9F6;
+      box-shadow: 0 0 0 1.5px #14533E, 0 4px 12px rgba(20, 83, 62, 0.08);
     }
-    /* Pestañas estilo ventana de navegador */
-    .window-tab {
+
+    /* Modo Inspector IA ("Haz clic sobre tu duda") */
+    body.inspector-active .inspectable-block {
       position: relative;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      cursor: help !important;
+      outline: 2px dashed #1E6F54;
+      outline-offset: 4px;
+      border-radius: 12px;
+      transition: outline-color 0.15s ease, background-color 0.15s ease;
     }
-    .window-tab.active {
-      background-color: #FFFFFF;
-      color: #0F2942;
-      border-color: #DCE3E0;
-      border-bottom-color: #FFFFFF;
-      margin-bottom: -1px;
-      z-index: 10;
+    body.inspector-active .inspectable-block:hover {
+      outline-color: #0F2942;
+      background-color: rgba(236, 253, 245, 0.55);
     }
-    .window-tab.inactive {
-      background-color: #EBF0EE;
-      color: #475569;
-      border-color: #DCE3E0;
+    body.inspector-active .inspectable-block::after {
+      content: "Clic para explicar este campo";
+      position: absolute;
+      top: -11px;
+      right: 12px;
+      background: #14533E;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      pointer-events: none;
     }
-    .window-tab.inactive:hover {
-      background-color: #E2E8E5;
-      color: #0F2942;
+
+    /* Estilos de impresión limpios para guardar Metodología en PDF */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+      }
+      #left-sidebar, #top-app-bar, #right-summary-panel, #bottom-action-bar, #ai-floating-btn, #ai-drawer, .no-print {
+        display: none !important;
+      }
+      #main-workspace {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      #printable-methodology-card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
     }
+
     ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #EEF2F0;
+      background: #EDF2F0;
     }
     ::-webkit-scrollbar-thumb {
       background: #CBD5E1;
@@ -99,164 +133,401 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col lg:flex-row">
+<body class="h-screen overflow-hidden flex flex-col">
 
-  <!-- Contenedor de notificaciones Toast (sin alert/confirm) -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+  <!-- Toast de notificaciones (reemplaza alert y confirm) -->
+  <div id="toast-container" class="fixed bottom-20 right-5 z-50 flex flex-col gap-2 max-w-sm no-print"></div>
 
-  <!-- Encabezado móvil -->
-  <header class="lg:hidden bg-white border-b border-cardBorder px-4 py-3 flex items-center justify-between sticky top-0 z-30">
-    <div class="flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-md bg-slateDeep text-white flex items-center justify-center font-serif font-bold text-lg">R</div>
-      <div>
-        <span class="font-serif font-bold text-lg text-slateDeep leading-none block">RStat</span>
-        <span class="text-[11px] text-slate-500 block mt-0.5">Diseño Experimental y Análisis Estadístico</span>
-      </div>
-    </div>
-    <button id="mobile-menu-btn" type="button" class="p-2.5 rounded-lg border border-cardBorder text-slateDeep hover:bg-slate-50" aria-label="Abrir navegación">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-      </svg>
-    </button>
-  </header>
+  <!-- =========================================================================
+       BARRA SUPERIOR ESTILO SAAS APP
+       ========================================================================= -->
+  <header id="top-app-bar" class="h-16 bg-white border-b border-borderSubtle px-4 lg:px-6 flex items-center justify-between gap-4 shrink-0 z-30">
+    <div class="flex items-center gap-3 min-w-0">
+      <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-lg border border-borderSubtle text-navy hover:bg-slate-50" aria-label="Menú">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
 
-  <!-- Overlay móvil -->
-  <div id="mobile-overlay" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
-
-  <!-- Barra lateral fija izquierda -->
-  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-[285px] bg-white border-r border-cardBorder flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
-    <!-- Identidad RStat -->
-    <div class="px-5 py-6 border-b border-cardBorder">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-slateDeep text-white flex items-center justify-center font-serif font-bold text-2xl shrink-0">R</div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-lg bg-navy text-white flex items-center justify-center font-serif font-bold text-xl shadow-sm">R</div>
         <div>
-          <h1 class="font-serif font-bold text-2xl text-slateDeep leading-none tracking-tight">RStat</h1>
-          <p class="text-[11.5px] text-slate-500 mt-1 leading-tight">Asesor de Diseño Experimental y Análisis Estadístico</p>
+          <div class="flex items-center gap-2">
+            <span class="font-serif font-bold text-xl text-navy tracking-tight leading-none">RStat</span>
+            <span class="hidden sm:inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-forestSoft text-forest border border-emerald-200">v3.0 App</span>
+          </div>
+          <p class="hidden md:block text-[11px] text-slate-500 mt-0.5 leading-none">Sistema Experto de Diseño Experimental y Análisis Estadístico</p>
         </div>
       </div>
 
-      <!-- Indicador de progreso -->
-      <div class="mt-5">
-        <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1.5">
-          <span>Avance del diagnóstico</span>
-          <span id="progress-text" class="text-forest">1 / 7</span>
-        </div>
-        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-          <div id="progress-bar" class="h-full bg-forest transition-all duration-300" style="width: 14%;"></div>
-        </div>
+      <div class="hidden xl:block h-6 w-px bg-borderSubtle mx-2"></div>
+      <div id="topbar-step-title" class="hidden xl:block text-sm font-bold text-slate-700 truncate">
+        Paso 1 · Contexto y Tesista
       </div>
     </div>
 
-    <!-- Navegación de los 7 módulos + Resultados -->
-    <nav id="sidebar-nav" class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-      <!-- Renderizado por JS -->
-    </nav>
-
-    <!-- Firma de autor y reinicio -->
-    <div class="px-4 py-4 border-t border-cardBorder bg-paper/80 space-y-3">
-      <div class="text-[11px] leading-relaxed text-slate-600">
-        <span class="font-bold text-slateDeep block">Herramienta estadística programada por:</span>
-        <span class="font-semibold text-ink">Rutver Aranda Arguello</span> — Doctor en Ciencias en Ecología y Desarrollo Sustentable.
+    <!-- Barra de progreso central y botones de Asistente IA -->
+    <div class="flex items-center gap-3 sm:gap-4">
+      <div class="hidden sm:flex items-center gap-2.5">
+        <div class="w-28 md:w-36 h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
+          <div id="topbar-progress-fill" class="h-full bg-forest transition-all duration-300" style="width: 11%;"></div>
+        </div>
+        <span id="topbar-progress-label" class="text-xs font-bold text-navy tabular-nums">1 / 9</span>
       </div>
-      <button id="btn-reset-all" type="button" class="w-full text-xs font-semibold text-slate-600 hover:text-brickRed py-2 px-3 rounded-md border border-cardBorder bg-white hover:border-red-200 transition-colors">
-        Reiniciar cuestionario
+
+      <!-- Botón Modo Inspector Visual -->
+      <button id="btn-toggle-inspector" type="button" onclick="toggleInspectorMode()"
+        class="px-3 py-2 rounded-lg border border-emerald-300 bg-forestSoft text-forest hover:bg-emerald-100 text-xs font-bold flex items-center gap-1.5 transition-colors">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span id="inspector-btn-text" class="hidden md:inline">¿Duda en un campo?</span>
+        <span class="md:hidden">Ayuda</span>
+      </button>
+
+      <!-- Botón Abrir Asistente IA -->
+      <button type="button" onclick="toggleAssistantDrawer(true)"
+        class="px-3.5 py-2 rounded-lg bg-navy text-white hover:bg-navyLight text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors">
+        <svg class="w-4 h-4 text-emerald-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+        </svg>
+        <span>Asistente IA</span>
       </button>
     </div>
-  </aside>
+  </header>
 
-  <!-- Área principal amplia -->
-  <main class="flex-1 min-w-0 flex flex-col">
-    <div class="flex-1 w-full max-w-[920px] mx-auto px-4 sm:px-8 lg:px-10 py-8 lg:py-11">
-      <div id="main-content">
-        <!-- Renderizado dinámico por JS -->
+  <!-- Overlay móvil para sidebar -->
+  <div id="mobile-overlay" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+
+  <!-- =========================================================================
+       CUERPO DE TRABAJO DE 3 COLUMNAS (SIDEBAR + WORKSPACE + RESUMEN EN VIVO)
+       ========================================================================= -->
+  <div class="flex-1 flex min-h-0 overflow-hidden">
+
+    <!-- 1. BARRA LATERAL IZQUIERDA (9 PASOS) -->
+    <aside id="left-sidebar" class="fixed lg:static top-16 lg:top-0 bottom-0 left-0 z-40 w-72 bg-white border-r border-borderSubtle flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+        <!-- Renderizado por JS -->
+      </nav>
+
+      <!-- Firma institucional del autor -->
+      <div class="p-4 border-t border-borderSubtle bg-appBg/70 space-y-3">
+        <div class="text-[11px] leading-relaxed text-slate-600">
+          <span class="font-bold text-navy block">Herramienta estadística programada por:</span>
+          <span class="font-bold text-ink">Rutver Aranda Arguello</span> - Doctor en Ciencias en Ecología y Desarrollo Sustentable.
+        </div>
+        <button id="btn-reset-all" type="button" class="w-full text-xs font-semibold text-slate-600 hover:text-brickRed py-2 px-3 rounded-lg border border-borderSubtle bg-white hover:border-red-200 transition-colors">
+          Reiniciar diagnóstico
+        </button>
+      </div>
+    </aside>
+
+    <!-- 2. ÁREA CENTRAL DE TRABAJO + BARRA INFERIOR FIJA -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <main id="main-workspace" class="flex-1 overflow-y-auto px-4 sm:px-8 lg:px-10 py-7">
+        <div id="workspace-inner" class="max-w-3xl mx-auto pb-8">
+          <!-- Renderizado dinámico del paso activo -->
+        </div>
+
+        <!-- Pie de página visible dentro del área de lectura -->
+        <footer class="max-w-3xl mx-auto pt-5 pb-4 border-t border-borderSubtle text-xs text-slate-500 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <strong class="text-navy font-bold">RStat</strong> · Herramienta estadística programada por: <strong class="text-slate-700 font-semibold">Rutver Aranda Arguello</strong> - Doctor en Ciencias en Ecología y Desarrollo Sustentable.
+          </div>
+          <div class="text-slate-400 shrink-0">Asesoría Estadística</div>
+        </footer>
+      </main>
+
+      <!-- Barra inferior fija de acciones -->
+      <div id="bottom-action-bar" class="h-16 bg-white border-t border-borderSubtle px-4 sm:px-8 flex items-center justify-between gap-4 shrink-0 z-20">
+        <button id="btn-prev-step" type="button" onclick="goToStep(state.currentStep - 1)"
+          class="px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-50 transition-colors flex items-center gap-1.5">
+          <span>←</span>
+          <span>Anterior</span>
+        </button>
+
+        <div class="hidden sm:flex items-center gap-2 text-xs text-slate-500">
+          <span>Diseño actual:</span>
+          <span id="bottom-design-pill" class="font-bold text-navy bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">DBCA</span>
+        </div>
+
+        <button id="btn-next-step" type="button" onclick="goToStep(state.currentStep + 1)"
+          class="px-5 py-2.5 rounded-lg bg-forest text-white text-sm font-bold hover:bg-forestMid transition-colors flex items-center gap-1.5 shadow-sm">
+          <span id="btn-next-label">Siguiente</span>
+          <span>→</span>
+        </button>
       </div>
     </div>
 
-    <!-- Pie de página institucional con firma de autor -->
-    <footer class="border-t border-cardBorder bg-white/80 mt-10">
-      <div class="max-w-[920px] mx-auto px-4 sm:px-8 lg:px-10 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
-        <div>
-          <strong class="text-slateDeep font-bold">RStat</strong> · Herramienta estadística programada por: <strong class="text-slate-700 font-semibold">Rutver Aranda Arguello</strong> — Doctor en Ciencias en Ecología y Desarrollo Sustentable.
-        </div>
-        <div class="shrink-0 text-slate-400">Asesoría de tesis · Licenciatura, Maestría y Doctorado</div>
+    <!-- 3. PANEL DERECHO EN VIVO ("RESUMEN EN VIVO DEL DISEÑO") -->
+    <aside id="right-summary-panel" class="hidden xl:flex w-80 bg-white border-l border-borderSubtle flex-col shrink-0 overflow-y-auto p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-borderSubtle">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-navy">Resumen en Vivo</span>
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="Actualización automática"></span>
       </div>
-    </footer>
-  </main>
+
+      <div id="live-summary-content" class="mt-4 space-y-4 text-sm">
+        <!-- Renderizado dinámico por JS -->
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- =========================================================================
+       ASISTENTE METODOLÓGICO IA (DRAWER LATERAL INTERACTIVO)
+       ========================================================================= -->
+  <div id="ai-drawer" class="fixed inset-y-0 right-0 z-50 w-full sm:w-[410px] bg-white border-l border-borderSubtle shadow-2xl transform translate-x-full transition-transform duration-250 ease-out flex flex-col no-print">
+    <!-- Cabecera del Asistente -->
+    <div class="px-5 py-4 bg-navy text-white flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-forestMid text-white flex items-center justify-center font-bold text-sm">IA</div>
+        <div>
+          <h3 class="font-bold text-sm leading-tight">Asistente Metodológico RStat</h3>
+          <p class="text-[11px] text-slate-300">Guía interactiva de diseño y estadística</p>
+        </div>
+      </div>
+      <button type="button" onclick="toggleAssistantDrawer(false)" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10" aria-label="Cerrar asistente">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Barra de activación del Modo Inspector -->
+    <div class="px-4 py-3 bg-forestSoft border-b border-emerald-200 flex items-center justify-between gap-2 shrink-0">
+      <div class="text-xs text-forest">
+        <strong class="block font-bold">Modo Inspector Visual</strong>
+        <span>Haz clic sobre cualquier pregunta de la pantalla para explicarla.</span>
+      </div>
+      <button type="button" onclick="toggleInspectorMode(true); toggleAssistantDrawer(false);"
+        class="px-3 py-1.5 rounded-md bg-forest text-white text-xs font-bold hover:bg-forestMid shrink-0">
+        Activar clic
+      </button>
+    </div>
+
+    <!-- Área de mensajes y explicaciones -->
+    <div id="ai-chat-feed" class="flex-1 overflow-y-auto p-4 space-y-3 bg-appBg/60">
+      <!-- Renderizado por JS -->
+    </div>
+
+    <!-- Preguntas rápidas contextuales del paso actual -->
+    <div class="p-4 bg-white border-t border-borderSubtle shrink-0 space-y-2.5">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Preguntas frecuentes de este paso:</div>
+      <div id="ai-quick-chips" class="flex flex-wrap gap-1.5">
+        <!-- Renderizado por JS -->
+      </div>
+      <form onsubmit="handleCustomAiQuestion(event)" class="flex gap-2 pt-1">
+        <input id="ai-custom-input" type="text" placeholder="Escribe tu duda (ej. pseudorreplicación)..."
+          class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-navy" />
+        <button type="submit" class="px-3.5 py-2 rounded-lg bg-navy text-white text-xs font-bold hover:bg-navyLight">
+          Consultar
+        </button>
+      </form>
+    </div>
+  </div>
 
   <script>
     /* =========================================================================
-       CONFIGURACIÓN DEL ASESOR
+       CONSTANTES DE CONFIGURACIÓN Y CONTACTO DEL ASESOR
        ========================================================================= */
-    const ADVISOR_PIN = '2026';
+    const ADVISOR_PIN = '19863571';
 
     const ADVISOR_CONTACT = {
       name: 'Rutver Aranda Arguello',
       degree: 'Doctor en Ciencias en Ecología y Desarrollo Sustentable',
       email: 'aranda_100@live.com.mx',
       whatsappDisplay: '964 112 2856',
-      whatsappUrl: 'https://wa.me/529641122856',
-      instructions: 'Una vez capturadas tus mediciones dentro de las celdas amarillas de la plantilla Excel (sin modificar las columnas grises de diseño), envía el archivo adjunto por correo electrónico o WhatsApp indicando tu nombre completo y título de tesis.'
+      whatsappUrl: 'https://wa.me/529641122856'
+    };
+
+    const STEPS = [
+      { id: 1, short: '1. Contexto y Tesista', title: 'Paso 1 · Contexto de Investigación y Datos del Tesista', desc: 'Identifica tu proyecto y define el enfoque metodológico general del estudio.' },
+      { id: 2, short: '2. Variables (Y y X)', title: 'Paso 2 · Anatomía de Variables (Respuesta y Factores)', desc: 'Clasifica la naturaleza matemática de tus mediciones (Y) y tus factores controlados (X).' },
+      { id: 3, short: '3. Diseño Experimental', title: 'Paso 3 · Estructura del Diseño y Control de Error', desc: 'Define el control de gradientes, aleatorización, unidad experimental y repeticiones.' },
+      { id: 4, short: '4. Tiempo y Espacio', title: 'Paso 4 · Estructura Temporal, Espacial y Sitios', desc: 'Verifica la independencia de las observaciones a lo largo del tiempo y el espacio.' },
+      { id: 5, short: '5. Datos y Contingencia', title: 'Paso 5 · Patrones de Datos y Plan de Contingencia', desc: 'Anticipa ceros excesivos y define el Plan B si no se cumplen los supuestos en residuos.' },
+      { id: 6, short: '6. Post-hoc y Rigor', title: 'Paso 6 · Pruebas Post-hoc y Nivel de Rigor', desc: 'Establece el tipo de comparaciones múltiples y el umbral de significancia.' },
+      { id: 7, short: '7. Base de Datos (Excel)', title: 'Paso 7 · Personalización de Tratamientos y Base Excel', desc: 'Registra tus factores, niveles, descripciones detalladas y variables de respuesta.' },
+      { id: 8, short: '8. Diagnóstico y Entregables', title: 'Paso 8 · Diagnóstico Estadístico, Metodología y Plantilla', desc: 'Revisa el diseño experimental, modelo sugerido, redacción científica y descarga tu Excel.' },
+      { id: 9, short: '9. Envío y Espacio Asesor', title: 'Paso 9 · Validación, Envío al Asesor y Espacio Reservado', desc: 'Verifica tu Excel capturado, envíalo al asesor y accede al panel reservado.' }
+    ];
+
+    /* =========================================================================
+       BASE DE CONOCIMIENTO DEL ASISTENTE METODOLÓGICO IA
+       ========================================================================= */
+    const FIELD_EXPLANATIONS = {
+      'student_info': {
+        title: 'Datos de identificación del tesista',
+        body: 'Estos campos son opcionales, pero al llenarlos RStat personaliza el nombre de tu archivo Excel (ej. RStat_Juan_Perez.xlsx) e incluye tus datos en la hoja de Instrucciones y en el mensaje de envío al asesor.',
+        example: 'Ejemplo: Si te llamas Ana Gómez, tu plantilla se descargará lista para enviar sin confundirse con las de otros estudiantes.'
+      },
+      'M1_01': {
+        title: 'Nivel académico de la tesis',
+        body: 'Sirve únicamente para calibrar las alertas pedagógicas de complejidad (por ejemplo, advertir si un diseño factorial triple es demasiado grande para el tiempo de una licenciatura).',
+        example: 'Nota: Tu grado académico NO se menciona en la redacción de la metodología propuesta para mantener un estilo directo de publicación científica.'
+      },
+      'M1_02': {
+        title: 'Etapa de la investigación',
+        body: 'Define si aún estás escribiendo tu protocolo/anteproyecto (antes de tomar datos) o si ya ejecutaste el experimento y estás redactando la tesis o artículo.',
+        example: 'En el Paso 8 podrás alternar libremente entre Tiempo Futuro y Tiempo Pasado con un solo clic.'
+      },
+      'M1_03': {
+        title: 'Enfoque del estudio (Experimental vs. Cuasi-experimental vs. Observacional)',
+        body: '• Experimental: tú decides qué tratamiento recibe cada unidad y los asignas al azar.\n• Cuasi-experimental: aplicas tratamientos, pero sobre grupos o parcelas ya formados sin asignación aleatoria.\n• Observacional: solo mides lo que ocurre naturalmente sin intervenir.',
+        example: 'Ejemplo Cuasi-experimental: Comparar el manejo orgánico de un rancho A contra el manejo convencional de un rancho B ya establecidos.'
+      },
+      'M1_04': {
+        title: 'Objetivo estadístico principal',
+        body: 'Determina la familia de análisis: comparar medias/distribuciones entre tratamientos (ANOVA/GLM), medir asociación entre dos variables (Correlación), predecir una respuesta continua (Regresión) o analizar tiempo hasta que ocurre un evento (Supervivencia).',
+        example: 'Si evalúas 4 dosis de fertilizante para ver cuál produce mayor rendimiento, elige "Comparar tratamientos o grupos" o "Predecir una respuesta".'
+      },
+      'M2_01': {
+        title: 'Univariado vs. Multivariado',
+        body: '• Univariado: aunque midas 5 variables en tu tesis (altura, diámetro, peso, frutos), analizas cada una en su propio modelo independiente.\n• Multivariado: metes todas las variables juntas en una sola matriz para analizar perfiles globales.',
+        example: 'El 90% de los ensayos agronómicos y forestales son Univariados (un análisis por cada variable medida).'
+      },
+      'M2_02': {
+        title: 'Naturaleza de la variable de respuesta (Y)',
+        body: 'Es el filtro más importante para elegir el modelo correcto:\n• Continua: proviene de medir con regla, balanza o sensor (cm, kg, °C).\n• Conteo: números enteros 0, 1, 2, 3... (insectos por trampa, frutos por planta).\n• Proporción con denominador: éxitos de un total conocido (ej. 18 semillas germinadas de 50).\n• Porcentaje continuo: cobertura vegetal (45.5%), humedad (%).',
+        example: 'Los conteos y proporciones rara vez siguen distribución normal; por eso requieren Modelos Lineales Generalizados (GLM).'
+      },
+      'M2_03': {
+        title: 'Tipo de variables explicativas o factores (X)',
+        body: 'Son las causas o tratamientos que evalúas. Pueden ser categorías (nombres de variedades, productos), números continuos (temperatura, dosis exactas) o una combinación de ambos (Mixtas).',
+        example: 'Si evalúas 3 variedades de maíz (categórica) a 4 niveles de riego en mm (continua), tus variables explicativas son Mixtas.'
+      },
+      'M2_04': {
+        title: 'Número de factores categóricos',
+        body: 'Un factor es cada variable controlada que defines. Si solo evalúas 4 bioinsumos distintos, tienes 1 factor. Si evalúas esos 4 bioinsumos en 2 variedades distintas, tienes 2 factores (arreglo factorial 4 × 2).',
+        example: 'Tener 2 o más factores permite evaluar la interacción (si un tratamiento funciona mejor en una variedad que en otra).'
+      },
+      'M2_06': {
+        title: 'Efectos fijos vs. Mixtos',
+        body: '• Fijos: te interesan específicamente los tratamientos que elegiste comparar.\n• Mixtos: además de tus tratamientos fijos, tienes fuentes de variación aleatoria como bloques en campo, lotes, parcelas o localidades.',
+        example: 'En campo con bloques (DBCA) o submuestras dentro de parcelas, el modelo adecuado es un Modelo Lineal Mixto.'
+      },
+      'M3_01': {
+        title: 'Homogeneidad del sitio y control de error (DCA vs. DBCA)',
+        body: '• DCA (Completamente al Azar): todo el ambiente es uniforme (cámara bioclimática, laboratorio).\n• DBCA (Bloques Completos al Azar): hay 1 gradiente de variación (pendiente del terreno, sombra, fertilidad) y agrupas las unidades en bloques perpendiculares a ese gradiente.',
+        example: 'Si el terreno tiene pendiente de norte a sur, haz los bloques atravesados (este a oeste) para que cada bloque sea uniforme por dentro.'
+      },
+      'M3_02': {
+        title: 'Aleatorización de factores (Factorial vs. Parcelas Divididas)',
+        body: 'En un Factorial Completo todas las combinaciones se sortean al azar. En Parcelas Divididas (Split-Plot), un factor necesita áreas grandes (ej. sistema de riego o labranza) y el segundo factor (ej. variedades) se sortea dentro de cada parcela grande.',
+        example: 'No se puede poner riego por goteo en una planta y riego rodado en la planta vecina; por eso el riego va en parcela grande.'
+      },
+      'M3_03': {
+        title: 'Unidad Experimental (UE) vs. Unidad de Observación (UO)',
+        body: 'La UE es a lo que aplicas el tratamiento (ej. 1 parcela de 20 m² o 1 árbol). La UO es sobre lo que mides (ej. 5 plantas dentro de esa parcela). Si mides varias plantas dentro de una parcela tratada, esas plantas son submuestras, NO repeticiones.',
+        example: 'Confundir 10 submuestras dentro de 1 parcela con 10 repeticiones se llama pseudorreplicación y invalida el ANOVA clásico.'
+      },
+      'M3_04': {
+        title: 'Repeticiones verdaderas (r)',
+        body: 'Es el número de unidades experimentales independientes que reciben exactamente el mismo tratamiento. Se recomienda un mínimo de 3 a 4 repeticiones verdaderas para estimar bien el error experimental.',
+        example: 'Este número entero pasa directo al Paso 7 para construir automáticamente las filas de tu plantilla Excel.'
+      },
+      'M4_01': {
+        title: 'Mediciones repetidas en el tiempo',
+        body: 'Ocurre cuando mides la misma planta, animal o trampa en varias fechas sucesivas. Como las mediciones vienen del mismo individuo o punto físico, están correlacionadas en el tiempo.',
+        example: 'Nota clave: Si tienes una trampa en el mismo punto y cada mes le cambias el cebo o difusor de feromona, sigue siendo Medidas Repetidas sobre ese sitio.'
+      },
+      'M4_02': {
+        title: 'Intervalos entre mediciones',
+        body: 'Indica si revisas el experimento exactamente cada cierto número fijo de días (ej. cada 7 días) o si las fechas varían por clima o logística (ej. día 7, 15, 26).',
+        example: 'Con intervalos irregulares en trampeo, en R se usa autocorrelación continua (corCAR1) y un ajuste por días de exposición.'
+      },
+      'M5_01': {
+        title: 'Exceso de ceros (Zero-Inflation)',
+        body: 'En conteos biológicos (ej. trampas de insectos con feromona de confusión sexual o incidencia de plagas), es común que más del 40-50% de las observaciones valgan exactamente 0.',
+        example: 'Cuando hay muchos ceros reales, un modelo Cero-Inflado (ZINB) evita sesgos en las medias estimadas.'
+      },
+      'M5_02': {
+        title: 'Plan B (Protocolo de contingencia)',
+        body: 'Los supuestos de normalidad y homogeneidad de varianzas se evalúan sobre los RESIDUOS después de correr el modelo. El Plan B deja escrito en tu metodología qué harás si esos residuos fallan.',
+        example: 'Hoy en día se prefiere usar Modelos Lineales Generalizados (GLM) en lugar de transformar datos con logaritmos.'
+      },
+      'M6_01': {
+        title: 'Pruebas Post-hoc (Comparaciones múltiples)',
+        body: 'Si el análisis global indica que hay diferencias entre tratamientos, la prueba post-hoc dice cuáles son diferentes entre sí:\n• Tukey: compara todos contra todos.\n• Dunnett: compara cada tratamiento únicamente contra el testigo (tiene mayor potencia estadística).',
+        example: 'Si tus tratamientos son dosis numéricas (0, 50, 100, 150 kg/ha), usa Curva de respuesta (regresión) en lugar de Tukey.'
+      },
+      'M7_factors': {
+        title: 'Tabla de Factores, Niveles y Descripciones',
+        body: 'Define el nombre de tu factor (por defecto "Tratamiento") y cuántos niveles tiene. Al cambiar el número, la tabla se ajusta para que escribas el código corto (ej. T0, T1) y su descripción completa.',
+        example: 'La descripción detallada se guarda automáticamente en la hoja "Diccionario" de tu Excel y en la tabla resumen de tu metodología.'
+      },
+      'M7_vars': {
+        title: 'Variables de respuesta (Y) y sanitización',
+        body: 'Escribe el nombre de cada variable que medirás y su unidad. RStat convierte automáticamente el nombre a formato limpio sin espacios ni acentos (ej. "Altura de planta" → altura_de_planta_cm) para que RStudio lo lea sin errores.',
+        example: 'En Excel solo escribirás los números dentro de las celdas amarillas, sin poner "cm" o "kg" junto al número.'
+      }
+    };
+
+    const STEP_QUICK_CHIPS = {
+      1: ['M1_03', 'M1_04', 'student_info'],
+      2: ['M2_01', 'M2_02', 'M2_04'],
+      3: ['M3_01', 'M3_03', 'M3_04'],
+      4: ['M4_01', 'M4_02'],
+      5: ['M5_01', 'M5_02'],
+      6: ['M6_01'],
+      7: ['M7_factors', 'M7_vars'],
+      8: ['M5_02', 'M6_01'],
+      9: ['M7_vars', 'M3_03']
     };
 
     /* =========================================================================
-       DEFINICIÓN DE MÓDULOS Y ESTADO GLOBAL
+       ESTADO GLOBAL DE LA APLICACIÓN
        ========================================================================= */
-    const MODULES = [
-      { id: 1, short: 'Contexto y Alcance', title: 'Módulo 1 · Contexto y Alcance', desc: 'Define el nivel académico, la etapa actual y el enfoque estadístico central de tu investigación.' },
-      { id: 2, short: 'Anatomía de Variables', title: 'Módulo 2 · Anatomía de Variables', desc: 'Identifica la naturaleza matemática de tus variables de respuesta (Y) y tus factores explicativos (X).' },
-      { id: 3, short: 'Diseño Experimental', title: 'Módulo 3 · Diseño Experimental y Control de Error', desc: 'Establece el control de variabilidad, aleatorización, unidad experimental, repeticiones y balanceo.' },
-      { id: 4, short: 'Tiempo y Espacio', title: 'Módulo 4 · Estructura Temporal y Espacial', desc: 'Evalúa la independencia de tus observaciones en el tiempo, el espacio físico y entre sitios o ciclos.' },
-      { id: 5, short: 'Datos y Contingencia', title: 'Módulo 5 · Datos y Plan de Contingencia', desc: 'Anticipa patrones visibles en tus datos y define el Plan B metodológico si fallan los supuestos en residuos.' },
-      { id: 6, short: 'Post-hoc y Rigor', title: 'Módulo 6 · Post-hoc, Rigor y Entregable', desc: 'Selecciona las comparaciones múltiples, el nivel de significancia y el software de análisis.' },
-      { id: 7, short: 'Base de Datos (Excel)', title: 'Módulo 7 · Personalización de Base de Datos (Excel)', desc: 'Define tus factores, niveles, descripciones detalladas y variables de respuesta para generar tu plantilla protegida.' },
-      { id: 8, short: 'Resultados y Envío', title: 'Diagnóstico Estadístico y Entregables', desc: 'Consulta tu diseño experimental, modelo sugerido, metodología propuesta, plantilla Excel y datos de envío.' }
-    ];
-
     function createDefaultLevels(prefix, count) {
-      const arr = [];
-      for (let i = 0; i < count; i++) {
-        arr.push({
-          code: `${prefix}${i}`,
-          desc: i === 0 && prefix === 'T' ? 'Testigo absoluto (sin aplicación)' : ''
-        });
-      }
-      return arr;
+      return Array.from({ length: count }, (_, i) => ({
+        code: `${prefix}${i}`,
+        desc: i === 0 && prefix === 'T' ? 'Testigo absoluto (sin aplicación)' : ''
+      }));
     }
 
     const defaultState = () => ({
       currentStep: 1,
-      activeResultTab: 'principal', // principal | asesor
-      activeAdvisorTool: 'rscript',
+      inspectorMode: false,
+      assistantOpen: false,
+      chatHistory: [
+        {
+          role: 'ai',
+          title: 'Bienvenido al Asistente Metodológico RStat',
+          body: 'Puedo explicarte cualquier campo o término estadístico. Activa el botón "¿Duda en un campo?" en la barra superior y haz clic directamente sobre la pregunta que quieras aclarar, o selecciona una consulta rápida abajo.'
+        }
+      ],
+      methodologyTense: 'future', // 'future' | 'past'
       advisorUnlocked: false,
+      activeAdvisorScriptTab: 'analysis', // 'analysis' | 'audit'
+      excelAuditResult: null,
+      student: {
+        name: '',
+        thesisTitle: '',
+        institution: ''
+      },
       answers: {
-        // Módulo 1
         M1_01: 'Licenciatura',
         M1_02: 'Anteproyecto (sin datos)',
         M1_03: 'Experimental',
         M1_04: 'Comparar tratamientos o grupos',
-        // Módulo 2
         M2_01: 'Una a la vez (Univariado)',
         M2_02: 'Continua (peso, altura, rendimiento)',
         M2_03: 'Solo categóricas',
         M2_04: '1 factor',
         M2_05: 'Sí',
         M2_06: 'Todos fijos',
-        // Módulo 3
         M3_01: 'Hay 1 fuente de variación (DBCA)',
         M3_02: 'Sí, todas las combinaciones al azar (Factorial completo)',
         M3_03: 'Coinciden en la misma unidad',
-        M3_04: 4, // Entero exacto sincronizado con Módulo 7
+        M3_04: 4,
         M3_05: 'Aleatorio simple',
         M3_06: 'Sí, totalmente balanceado',
-        // Módulo 4
         M4_01: 'No, solo una medición final',
         M4_02: 'Sí',
         M4_03: 'Sí, en campo aleatorizadas en bloques',
         M4_04: 'No',
-        // Módulo 5
         M5_01: 'No',
         M5_02: 'Modelos Lineales Generalizados - GLM',
-        // Módulo 6
         M6_01: 'Todos contra todos',
         M6_02: '0.05',
         M6_03: 'R / RStudio'
@@ -272,8 +543,8 @@
         numSubsamples: 3,
         timeLabels: '15d, 30d, 45d, 60d',
         variablesY: [
-          { name: 'Altura', unit: 'cm' },
-          { name: 'Número de frutos', unit: 'conteo' }
+          { name: 'Altura de planta', unit: 'cm' },
+          { name: 'Rendimiento', unit: 'kg/ha' }
         ]
       }
     });
@@ -281,7 +552,7 @@
     let state = defaultState();
 
     /* =========================================================================
-       UTILIDADES GENERALES
+       FUNCIONES AUXILIARES
        ========================================================================= */
     function escapeHtml(str) {
       return String(str || '')
@@ -302,6 +573,16 @@
         .replace(/^(\d)/, 'v_$1') || 'variable';
     }
 
+    function sanitizeFileName(str) {
+      if (!str || !str.trim()) return 'Tesista';
+      return str
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+        .replace(/[^a-zA-Z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '') || 'Tesista';
+    }
+
     function parseList(str, fallback = ['15d', '30d']) {
       const items = (str || '').split(',').map(s => s.trim()).filter(Boolean);
       return items.length ? items : fallback;
@@ -310,19 +591,19 @@
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       const styles = {
-        info: 'bg-slateDeep text-white border-slate-700',
+        info: 'bg-navy text-white border-slate-700',
         success: 'bg-forest text-white border-emerald-800',
-        warning: 'bg-amberBg text-amberText border-amber-300',
-        error: 'bg-brickBg text-brickRed border-red-300'
+        warning: 'bg-amberSoft text-amberWarm border-amber-300',
+        error: 'bg-brickSoft text-brickRed border-red-300'
       };
       const el = document.createElement('div');
-      el.className = `px-4 py-3 rounded-lg border text-sm font-medium shadow-md transition-opacity duration-200 ${styles[type] || styles.info}`;
+      el.className = `px-4 py-3 rounded-lg border text-xs sm:text-sm font-semibold shadow-lg transition-opacity duration-200 ${styles[type] || styles.info}`;
       el.textContent = message;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 220);
-      }, 3200);
+      }, 3400);
     }
 
     function copyTextToClipboard(text, successMsg = 'Copiado al portapapeles') {
@@ -342,7 +623,7 @@
     }
 
     /* =========================================================================
-       REGLAS CONDICIONALES Y ALERTAS PEDAGÓGICAS
+       REGLAS LÓGICAS Y DETECCIÓN DE ESCENARIOS
        ========================================================================= */
     function isExperimental() {
       return state.answers.M1_03 !== 'Observacional';
@@ -366,90 +647,81 @@
       return !state.answers.M4_01.startsWith('No');
     }
 
-    function getActiveAlerts(moduleFilter = null) {
+    function getActiveAlerts(stepFilter = null) {
       const a = state.answers;
       const alerts = [];
 
-      // M2: Conteo o Proporción
-      if (a.M2_02.startsWith('Conteo') || a.M2_02.startsWith('Proporción')) {
+      if (a.M2_02.startsWith('Conteo') || a.M2_02.startsWith('Proporción') || a.M2_02.startsWith('Porcentaje')) {
         alerts.push({
-          module: 2,
+          step: 2,
           severity: 'warning',
           title: 'Distribución no normal esperada (Conteo / Proporción)',
-          text: 'Los conteos y porcentajes rara vez cumplen el supuesto de normalidad. Evita aplicar ANOVA clásico sin diagnóstico; la ruta recomendada suele ser un Modelo Lineal Generalizado (GLM/GLMM: Poisson, Binomial Negativa o Binomial).'
+          text: 'Los conteos y porcentajes rara vez cumplen el supuesto de normalidad. Evita aplicar ANOVA clásico sin diagnóstico; la ruta recomendada es un Modelo Lineal Generalizado (GLM/GLMM).'
         });
       }
-      // M2: Ordinal
       if (a.M2_02.startsWith('Ordinal')) {
         alerts.push({
-          module: 2,
+          step: 2,
           severity: 'warning',
           title: 'Escalas ordinales y ANOVA clásico',
-          text: 'Las escalas de daño o severidad (ej. 1 a 5) no son variables continuas; no se recomienda promediarlas ni aplicar ANOVA tradicional. Considera pruebas no paramétricas o regresión logística ordinal.'
+          text: 'Las escalas de daño o severidad (ej. 1 a 5) no son variables continuas; no deben promediarse ni analizarse con ANOVA clásico. Usa regresión logística ordinal o pruebas no paramétricas.'
         });
       }
-      // M2: 3 o más factores en Licenciatura
       if (a.M1_01 === 'Licenciatura' && hasCategoricalX() && a.M2_04.startsWith('3 o más')) {
         alerts.push({
-          module: 2,
+          step: 2,
           severity: 'warning',
-          title: 'Alta complejidad factorial para Licenciatura',
-          text: 'Un arreglo de 3 o más factores incrementa rápidamente el número de unidades experimentales y dificulta interpretar interacciones triples. Verifica si realmente necesitas evaluar todas las combinaciones.'
+          title: 'Alta complejidad factorial (3+ factores)',
+          text: 'Un arreglo de 3 o más factores eleva rápidamente el tamaño experimental y dificulta interpretar interacciones triples.'
         });
       }
-      // M3: Pseudorreplicación
       if (hasSubsamples()) {
         alerts.push({
-          module: 3,
+          step: 3,
           severity: 'danger',
           title: 'Alerta crítica: Riesgo de pseudorreplicación',
-          text: 'Medir varios individuos dentro de una misma parcela o grupo tratado NO aumenta tus repeticiones verdaderas. Debes promediar las submuestras por Unidad Experimental o incluir la UE como efecto aleatorio anidado en un modelo mixto.'
+          text: 'Medir varios individuos dentro de una misma parcela tratada NO aumenta tus repeticiones verdaderas. Debes promediar las submuestras por Unidad Experimental o modelar la UE como efecto aleatorio anidado.'
         });
       }
-      // M3: Repeticiones bajas (1 o 2)
       const reps = parseInt(a.M3_04, 10) || 1;
       if (isExperimental() && reps <= 2) {
         alerts.push({
-          module: 3,
+          step: 3,
           severity: 'danger',
           title: reps === 1 ? 'Sin repeticiones (r = 1)' : 'Baja potencia estadística (r = 2)',
           text: reps === 1
-            ? 'Con una sola repetición por tratamiento no es posible estimar el error experimental ni ejecutar pruebas de hipótesis clásicas.'
-            : 'Con solo 2 repeticiones verdaderas, los grados de libertad del error son muy bajos y tus pruebas tendrán poca potencia para detectar diferencias reales.'
+            ? 'Con una sola repetición por tratamiento no es posible estimar el error experimental.'
+            : 'Con solo 2 repeticiones verdaderas, los grados de libertad del error son muy bajos para detectar diferencias reales.'
         });
       }
-      // M4: Medidas repetidas >= 3
       if (a.M4_01.includes('3 o más')) {
         alerts.push({
-          module: 4,
+          step: 4,
           severity: 'danger',
           title: 'Autocorrelación temporal (Medidas Repetidas)',
-          text: 'No analices cada fecha por separado con ANOVAs independientes ni metas el "Tiempo" como un factor simple de un factorial. Las mediciones sobre la misma unidad están correlacionadas; requiere Modelos Mixtos con estructura de covarianza temporal.'
+          text: 'No analices cada fecha por separado ni incluyas el "Tiempo" como un factor simple. Las mediciones sobre la misma unidad están correlacionadas; requiere Modelos Mixtos con estructura temporal.'
         });
       }
-      // M6: Tukey en factores cuantitativos
       if (a.M1_04 === 'Comparar tratamientos o grupos' && a.M6_01 === 'Todos contra todos' && a.M2_03 !== 'Solo categóricas') {
         alerts.push({
-          module: 6,
+          step: 6,
           severity: 'warning',
-          title: 'Precaución: Comparaciones múltiples en factores cuantitativos',
-          text: 'Cuando los tratamientos son niveles cuantitativos (ej. dosis crecientes o temperaturas), aplicar Tukey suele ser un error metodológico. Lo correcto es ajustar un modelo de regresión para estimar la curva de respuesta.'
+          title: 'Precaución: Tukey en factores cuantitativos',
+          text: 'Cuando los tratamientos son niveles cuantitativos (ej. dosis crecientes), aplicar Tukey suele ser inadecuado. Lo correcto es ajustar una regresión para estimar la curva de respuesta.'
         });
       }
 
-      return moduleFilter ? alerts.filter(al => al.module === moduleFilter) : alerts;
+      return stepFilter ? alerts.filter(al => al.step === stepFilter) : alerts;
     }
 
-    function renderAlertBox(al) {
-      const styles = {
-        danger: 'bg-brickBg border-red-200 text-brickRed',
-        warning: 'bg-amberBg border-amber-300 text-amberText',
-        info: 'bg-slate-100 border-slate-300 text-slateDeep'
-      };
+    function renderAlertCard(al) {
+      const cls = al.severity === 'danger'
+        ? 'bg-brickSoft border-red-200 text-brickRed'
+        : 'bg-amberSoft border-amber-300 text-amberWarm';
       return `
-        <div class="rounded-lg border p-4 ${styles[al.severity]} text-sm leading-relaxed">
+        <div class="rounded-xl border p-4 ${cls} text-sm leading-relaxed">
           <div class="font-bold mb-1">${al.title}</div>
-          <p class="opacity-95">${al.text}</p>
+          <p>${al.text}</p>
         </div>
       `;
     }
@@ -466,7 +738,7 @@
       let postHoc = '';
       let rPackages = ['readxl', 'tidyverse'];
 
-      // 1. Diseño experimental
+      // 1. Diseño
       if (!isExperimental()) {
         design = `Estudio Observacional con muestreo ${a.M3_05.toLowerCase()}`;
       } else {
@@ -481,13 +753,18 @@
         } else {
           design = baseDesign;
         }
+        if (a.M4_01.includes('2 veces')) design += ' (mediciones pareadas antes/después)';
         if (a.M4_01.includes('3 o más')) design += ' con Medidas Repetidas en el tiempo';
       }
 
       // 2. Modelo Plan A
       const isMixed = a.M2_06.startsWith('Mixtos') || usesBlocks() || hasSubsamples() || a.M4_01.includes('3 o más') || a.M4_04 === 'Sí' || a.M3_06.startsWith('No');
 
-      if (a.M2_01.includes('Multivariado')) {
+      if (a.M4_01.includes('2 veces') && !hasMultipleFactors() && !usesBlocks()) {
+        modelPlanA = 'Prueba t de Student para muestras pareadas (o Wilcoxon pareado)';
+        formulaMath = 'd_i = Y_{i,después} - Y_{i,antes}   (H_0: μ_d = 0)';
+        rPackages.push('rstatix', 'ggpubr');
+      } else if (a.M2_01.includes('Multivariado')) {
         modelPlanA = 'Análisis Multivariado: PERMANOVA (basado en distancias) y ordenación (PCA / NMDS)';
         formulaMath = 'Matriz Y_{n×p} ~ Factor_1 + Factor_2 + Bloque   (999 permutaciones)';
         rPackages.push('vegan', 'FactoMineR');
@@ -499,12 +776,15 @@
         const fam = a.M5_01.startsWith('Sí') ? 'Binomial Negativa Cero-Inflada (ZINB)' : 'Poisson / Binomial Negativa';
         modelPlanA = isMixed ? `Modelo Lineal Generalizado Mixto (GLMM) · Familia ${fam}` : `Modelo Lineal Generalizado (GLM) · Familia ${fam}`;
         formulaMath = 'log(μ_ij) = μ + τ_i + b_j   (con efecto aleatorio / offset si aplica)';
-        rPackages.push('glmmTMB', 'DHARMa', 'emmeans', 'car');
-      } else if (a.M2_02.startsWith('Proporción') || a.M2_02.startsWith('Binaria')) {
-        const fam = a.M2_02.startsWith('Binaria') ? 'Binomial (enlace logit)' : 'Binomial / Beta';
-        modelPlanA = isMixed ? `Modelo Lineal Generalizado Mixto (GLMM) · Familia ${fam}` : `Modelo Lineal Generalizado (GLM) · Familia ${fam}`;
+        rPackages.push('glmmTMB', 'DHARMa', 'emmeans', 'car', 'multcomp');
+      } else if (a.M2_02.startsWith('Proporción con denominador') || a.M2_02.startsWith('Binaria')) {
+        modelPlanA = isMixed ? 'Modelo Lineal Generalizado Mixto (GLMM) · Familia Binomial (enlace logit)' : 'Modelo Lineal Generalizado (GLM) · Familia Binomial (enlace logit)';
         formulaMath = 'logit(p_ij) = μ + τ_i + b_j';
-        rPackages.push('glmmTMB', 'DHARMa', 'emmeans', 'car');
+        rPackages.push('glmmTMB', 'DHARMa', 'emmeans', 'car', 'multcomp');
+      } else if (a.M2_02.startsWith('Porcentaje continuo')) {
+        modelPlanA = isMixed ? 'Modelo Lineal Generalizado Mixto (GLMM) · Familia Beta' : 'Regresión Beta (enlace logit)';
+        formulaMath = 'logit(μ_ij) = μ + τ_i + b_j   (para proporciones en intervalo (0, 1))';
+        rPackages.push('glmmTMB', 'DHARMa', 'emmeans', 'car', 'multcomp');
       } else if (a.M2_02.startsWith('Ordinal')) {
         modelPlanA = isMixed ? 'Modelo Acumulativo Mixto de Enlace (CLMM) o prueba de Friedman' : 'Regresión Logística Ordinal (CLM) o prueba de Kruskal-Wallis';
         formulaMath = 'logit(P(Y ≤ k)) = θ_k - (τ_i + b_j)';
@@ -519,13 +799,13 @@
           formulaMath = usesBlocks()
             ? 'Y_ij = μ + τ_i + β_j + ε_ij   (β_j ~ N(0, σ²_b), ε_ij ~ N(0, σ²))'
             : 'Y_ijk = μ + τ_i + u_k + ε_ijk';
-          rPackages.push('lme4', 'lmerTest', 'emmeans', 'car', 'performance');
+          rPackages.push('lme4', 'lmerTest', 'emmeans', 'car', 'multcomp', 'performance');
         } else {
           modelPlanA = 'Análisis de Varianza (ANOVA) bajo Modelo Lineal General';
           formulaMath = hasMultipleFactors()
             ? 'Y_ijk = μ + α_i + β_j + (αβ)_ij + ε_ijk   (ε_ijk ~ NID(0, σ²))'
             : 'Y_ij = μ + τ_i + ε_ij   (ε_ij ~ NID(0, σ²))';
-          rPackages.push('emmeans', 'car', 'agricolae');
+          rPackages.push('emmeans', 'car', 'multcomp', 'agricolae');
         }
       }
 
@@ -553,17 +833,18 @@
         postHoc = 'No aplica para el objetivo seleccionado';
       }
 
+      rPackages.push('writexl');
       return { design, modelPlanA, modelPlanB, formulaMath, postHoc, rPackages: [...new Set(rPackages)] };
     }
 
     /* =========================================================================
-       METODOLOGÍA PROPUESTA (CON RESUMEN DE TRATAMIENTOS)
+       METODOLOGÍA PROPUESTA (SIN GRADO ACADÉMICO + TOGGLE FUTURO / PASADO)
        ========================================================================= */
     function generateMethodologyText() {
       const a = state.answers;
       const c = state.config;
       const diag = computeDiagnosis();
-      const isFuture = a.M1_02.startsWith('Anteproyecto');
+      const isFuture = state.methodologyTense === 'future';
 
       const vEst = isFuture ? 'se establecerá' : 'se estableció';
       const vEval = isFuture ? 'se evaluarán' : 'se evaluaron';
@@ -572,13 +853,16 @@
       const vVerif = isFuture ? 'se verificarán' : 'se verificaron';
       const vApl = isFuture ? 'se aplicará' : 'se aplicó';
       const vProc = isFuture ? 'se procesarán' : 'se procesaron';
+      const vProm = isFuture ? 'se promediarán' : 'se promediaron';
+      const vOpt = isFuture ? 'se optará' : 'se optó';
+      const vEvalSig = isFuture ? 'se evaluarán' : 'se evaluaron';
 
       const f1Name = c.factor1Name || 'Tratamiento';
       const f1Codes = c.factor1Levels.map(l => l.code || 'Nivel').join(', ');
       const varsY = c.variablesY.map(v => `${v.name}${v.unit ? ` (${v.unit})` : ''}`).join(', ');
       const reps = parseInt(a.M3_04, 10) || 4;
 
-      let p1 = `Diseño experimental.\nLa investigación de nivel ${a.M1_01.toLowerCase()} ${vEst} bajo un ${diag.design}. `;
+      let p1 = `Diseño experimental.\nEl estudio ${vEst} bajo un ${diag.design}. `;
       if (isExperimental()) {
         p1 += `En el experimento ${vEval} ${c.factor1Levels.length} niveles del factor ${f1Name} (${f1Codes})`;
         if (hasMultipleFactors()) {
@@ -588,22 +872,22 @@
         }
         p1 += `, considerando ${reps} repeticiones verdaderas por tratamiento`;
         if (usesBlocks()) p1 += ` distribuidas en ${c.numBlocks} bloques`;
-        p1 += `. Las variables de respuesta que ${vReg} son: ${varsY}.`;
+        p1 += `. Las variables de respuesta que ${vReg} fueron/son: ${varsY}.`;
         if (hasSubsamples()) {
-          p1 += ` Debido a que ${vReg} ${c.numSubsamples} submuestras por unidad experimental, estas se promediarán por unidad (o se modelarán como efecto aleatorio anidado) para evitar pseudorreplicación.`;
+          p1 += ` Debido a que ${vReg} ${c.numSubsamples} submuestras por unidad experimental, estas ${vProm} por unidad (o se modelaron como efecto aleatorio anidado) para evitar pseudorreplicación.`;
         }
       } else {
         p1 += `El levantamiento de información en campo ${vEst} mediante muestreo ${a.M3_05.toLowerCase()}, registrando las variables: ${varsY}.`;
       }
 
       let p2 = `\n\nAnálisis estadístico.\nLos datos ${vAnal} mediante un ${diag.modelPlanA}, bajo la expresión general:\n\n    ${diag.formulaMath}\n\n`;
-      p2 += `Previo a la inferencia, ${vVerif} los supuestos estadísticos directamente sobre los residuos del modelo ajustado (normalidad con la prueba de Shapiro-Wilk y gráficos Q-Q; homogeneidad de varianzas con la prueba de Levene/Bartlett o diagnóstico de residuos simulados en modelos generalizados). En caso de incumplimiento de los supuestos clásicos, se aplicará el siguiente plan de contingencia: ${diag.modelPlanB}`;
+      p2 += `Previo a la inferencia, ${vVerif} los supuestos estadísticos directamente sobre los residuos del modelo ajustado (normalidad mediante la prueba de Shapiro-Wilk y gráficos Q-Q; homogeneidad de varianzas mediante la prueba de Levene o diagnóstico de residuos simulados en modelos generalizados). En caso de incumplimiento de los supuestos paramétricos, ${vOpt} por el siguiente protocolo de contingencia: ${diag.modelPlanB}`;
 
       let p3 = '';
       if (a.M1_04 === 'Comparar tratamientos o grupos' && a.M6_01 !== 'Ninguna') {
         p3 = `\n\nCuando el análisis global indique diferencias estadísticamente significativas (α = ${a.M6_02}), ${vApl} la ${diag.postHoc.toLowerCase()}.`;
       } else {
-        p3 = `\n\nTodas las pruebas de hipótesis se evaluarán con un nivel de significancia de α = ${a.M6_02}.`;
+        p3 = `\n\nTodas las pruebas de hipótesis ${vEvalSig} con un nivel de significancia de α = ${a.M6_02}.`;
       }
 
       let p4 = ` El procesamiento estadístico ${vProc} en ${a.M6_03}.`;
@@ -611,7 +895,7 @@
     }
 
     /* =========================================================================
-       PRODUCTO CARTESIANO PARA TABLA TIDY DATA
+       ESTRUCTURA DE DATOS TIDY DATA (PRODUCTO CARTESIANO)
        ========================================================================= */
     function buildTidyDatasetStructure() {
       const c = state.config;
@@ -687,8 +971,13 @@
       return f1 * f2 * bOrR * subs * t;
     }
 
+    function getExcelDownloadFilename() {
+      const stu = sanitizeFileName(state.student.name);
+      return `RStat_${stu}.xlsx`;
+    }
+
     /* =========================================================================
-       EXPORTACIÓN DE EXCEL PROTEGIDO (3 HOJAS: Datos, Diccionario, Instrucciones)
+       EXPORTACIÓN DE EXCEL BLINDADO (.XLSX) CON VALIDACIÓN ESTRICTA
        ========================================================================= */
     async function downloadProtectedExcel() {
       try {
@@ -698,8 +987,9 @@
         }
 
         const { designCols, allCols, rows } = buildTidyDatasetStructure();
+        const diag = computeDiagnosis();
         const wb = new ExcelJS.Workbook();
-        wb.creator = 'RStat · Rutver Aranda Arguello';
+        wb.creator = 'RStat · Dr. Rutver Aranda Arguello';
         wb.created = new Date();
 
         // ---------------- HOJA 1: DATOS ----------------
@@ -755,8 +1045,8 @@
                 formulae: [-999999999, 999999999],
                 showErrorMessage: true,
                 errorStyle: 'stop',
-                errorTitle: 'Valor no permitido',
-                error: 'Solo se permiten valores numéricos. Si el dato se perdió, deja la celda vacía (nunca escribas texto, guiones ni 0).'
+                errorTitle: 'Valor numérico requerido',
+                error: 'Error: Capture únicamente valores numéricos con punto decimal. Si el dato se perdió, deje la celda vacía.'
               };
             }
           });
@@ -778,13 +1068,13 @@
           { header: 'Columna en R', key: 'c1', width: 24 },
           { header: 'Nombre Original', key: 'c2', width: 28 },
           { header: 'Unidad / Tipo', key: 'c3', width: 18 },
-          { header: 'Rol / Regla de Captura', key: 'c4', width: 42 }
+          { header: 'Rol / Regla de Captura', key: 'c4', width: 44 }
         ];
 
         const dHeader = wsDict.getRow(1);
         dHeader.height = 24;
         dHeader.eachCell(cell => {
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1B5E4B' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF14533E' } };
           cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
           cell.alignment = { vertical: 'middle', horizontal: 'center' };
         });
@@ -793,9 +1083,8 @@
           wsDict.addRow({ c1: c.key, c2: c.label, c3: c.unit, c4: c.role });
         });
 
-        // Segunda tabla en Diccionario: Descripción de Factores y Tratamientos
         wsDict.addRow([]);
-        const secTitle = wsDict.addRow(['DESCRIPCIÓN DE FACTORES Y TRATAMIENTOS (MÓDULO 7)']);
+        const secTitle = wsDict.addRow(['DESCRIPCIÓN DE FACTORES Y TRATAMIENTOS']);
         secTitle.font = { name: 'Calibri', size: 12, bold: true, color: { argb: 'FF0F2942' } };
 
         const tHeader = wsDict.addRow(['Factor', 'No.', 'Nivel / Código', 'Descripción detallada (para tesis / artículo)']);
@@ -815,9 +1104,9 @@
           });
         }
 
-        // ---------------- HOJA 3: INSTRUCCIONES ----------------
+        // ---------------- HOJA 3: INSTRUCCIONES Y PORTADA ----------------
         const wsInst = wb.addWorksheet('Instrucciones');
-        wsInst.columns = [{ header: 'Guía rápida de captura · RStat', key: 'txt', width: 96 }];
+        wsInst.columns = [{ header: 'Ficha de Proyecto e Instrucciones de Captura · RStat', key: 'txt', width: 96 }];
         const iHeader = wsInst.getRow(1);
         iHeader.height = 26;
         iHeader.eachCell(cell => {
@@ -827,15 +1116,23 @@
         });
 
         const lines = [
-          `Herramienta estadística programada por: ${ADVISOR_CONTACT.name} — ${ADVISOR_CONTACT.degree}`,
+          `Herramienta estadística programada por: ${ADVISOR_CONTACT.name} - ${ADVISOR_CONTACT.degree}`,
           '',
-          '1. DÓNDE CAPTURAR: Ingresa tus mediciones únicamente en las celdas AMARILLAS de la pestaña "Datos".',
-          '2. PROTECCIÓN DE ESTRUCTURA: Las columnas grises (Diseño) y las celdas fuera del rango están bloqueadas. Si intentas pegar datos fuera del área amarilla, Excel bloqueará la acción para no romper la tabla.',
-          '3. REVISIÓN DE TRATAMIENTOS: Si al pegar tus datos sobran o faltan filas, NO desprotejas la hoja. Regresa a RStat y verifica si te faltó declarar algún tratamiento, bloque, repetición, fecha o variable.',
-          '4. ORDEN DE FILAS: Nunca copies y pegues columnas a ciegas desde tu libreta de campo sin confirmar fila por fila que el orden de bloques y tratamientos coincide exactamente.',
-          '5. SOLO NÚMEROS: No escribas unidades dentro de las celdas (escribe 24.5, no "24.5 cm").',
-          '6. DATOS FALTANTES (NA vs 0): Si una unidad se perdió o murió, deja la celda VACÍA. Nunca escribas 0, "-", "ND" ni texto.',
-          `7. ENVÍO AL ASESOR: Al terminar, guarda el archivo y envíalo a ${ADVISOR_CONTACT.email} o por WhatsApp al ${ADVISOR_CONTACT.whatsappDisplay}.`
+          'DATOS DEL TESISTA Y DISEÑO DIAGNOSTICADO:',
+          `• Tesista: ${state.student.name || '(No especificado)'}`,
+          `• Título de tesis: ${state.student.thesisTitle || '(No especificado)'}`,
+          `• Institución / Posgrado: ${state.student.institution || '(No especificado)'}`,
+          `• Diseño experimental: ${diag.design}`,
+          `• Modelo estadístico sugerido: ${diag.modelPlanA}`,
+          '',
+          'REGLAS OBLIGATORIAS DE CAPTURA:',
+          '1. Captura tus mediciones ÚNICAMENTE dentro de las celdas AMARILLAS de la hoja "Datos".',
+          '2. Las columnas grises (Diseño) y el área exterior están protegidas. Si intentas pegar datos fuera del rango amarillo, Excel mostrará una alerta y bloqueará la acción.',
+          '3. Si sobran o faltan filas al pegar tus datos, NO desprotejas la hoja: regresa a RStat y verifica tus tratamientos, bloques o repeticiones.',
+          '4. Verifica fila por fila que el orden de bloques y tratamientos coincida con tu libreta de campo antes de pegar.',
+          '5. Escribe solo números con punto decimal (ej. 24.5, nunca "24.5 cm" ni coma decimal).',
+          '6. Dato faltante ≠ Cero: si una unidad se perdió o murió, deja la celda VACÍA. Nunca escribas 0, "-", "ND" ni texto.',
+          `7. Al terminar, valida tu archivo en el Paso 9 de RStat y envíalo a ${ADVISOR_CONTACT.email} o por WhatsApp al ${ADVISOR_CONTACT.whatsappDisplay}.`
         ];
         lines.forEach(line => {
           const row = wsInst.addRow({ txt: line });
@@ -847,26 +1144,109 @@
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `RStat_Plantilla_${sanitizeForR(state.config.factor1Name || 'tesis')}.xlsx`;
+        link.download = getExcelDownloadFilename();
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
 
-        showToast('Plantilla Excel protegida (.xlsx) descargada.', 'success');
+        showToast(`Plantilla ${getExcelDownloadFilename()} descargada.`, 'success');
       } catch (err) {
         console.error(err);
-        showToast('Ocurrió un error al generar el archivo Excel.', 'error');
+        showToast('Error al generar el archivo Excel.', 'error');
       }
     }
 
     /* =========================================================================
-       GENERADOR DE SCRIPT EN R (SOLO VISIBLE TRAS DESBLOQUEAR MODO ASESOR)
+       VERIFICADOR AUTOMÁTICO DE EXCEL SUBIDO POR EL TESISTA (PASO 9)
        ========================================================================= */
-    function generateRScript() {
+    async function handleExcelAuditUpload(file) {
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith('.xlsx')) {
+        showToast('Por favor sube un archivo válido en formato .xlsx', 'error');
+        return;
+      }
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const wb = new ExcelJS.Workbook();
+        await wb.xlsx.load(buffer);
+
+        const ws = wb.getWorksheet('Datos');
+        if (!ws) {
+          state.excelAuditResult = {
+            valid: false,
+            fileName: file.name,
+            totalRows: 0,
+            missingCount: 0,
+            textErrors: ['No se encontró la pestaña "Datos". Asegúrate de subir la plantilla oficial descargada de RStat.']
+          };
+          renderWorkspace();
+          return;
+        }
+
+        const { designCols, allCols } = buildTidyDatasetStructure();
+        const designCount = designCols.length;
+        const headerRow = ws.getRow(1);
+        const fileHeaders = [];
+        headerRow.eachCell((cell, colNumber) => {
+          fileHeaders[colNumber - 1] = String(cell.value || '').trim();
+        });
+
+        const textErrors = [];
+        let missingCount = 0;
+        let capturedCount = 0;
+        const dataRowCount = ws.rowCount - 1;
+
+        for (let r = 2; r <= ws.rowCount; r++) {
+          const row = ws.getRow(r);
+          for (let c = designCount + 1; c <= Math.max(allCols.length, fileHeaders.length); c++) {
+            const val = row.getCell(c).value;
+            const colName = fileHeaders[c - 1] || `Columna ${c}`;
+            if (val === null || val === undefined || val === '') {
+              missingCount++;
+            } else if (typeof val === 'number' && !isNaN(val)) {
+              capturedCount++;
+            } else {
+              const numParsed = Number(String(val).trim());
+              if (!isNaN(numParsed) && String(val).trim() !== '') {
+                capturedCount++;
+              } else {
+                textErrors.push(`Fila ${r}, columna "${colName}": valor no numérico detectado ("${val}").`);
+              }
+            }
+          }
+        }
+
+        state.excelAuditResult = {
+          valid: textErrors.length === 0 && capturedCount > 0,
+          fileName: file.name,
+          totalRows: Math.max(0, dataRowCount),
+          capturedCount,
+          missingCount,
+          textErrors
+        };
+
+        renderWorkspace();
+        if (textErrors.length === 0 && capturedCount > 0) {
+          showToast('Base de datos verificada: lista para enviar al asesor.', 'success');
+        } else {
+          showToast('Se detectaron observaciones en el archivo Excel revisado.', 'warning');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('No se pudo leer el archivo .xlsx. Verifica que no esté dañado.', 'error');
+      }
+    }
+
+    /* =========================================================================
+       GENERADORES DE SCRIPTS EN R (ESPACIO RESERVADO DEL ASESOR)
+       ========================================================================= */
+    function generateRAnalysisScript() {
       const a = state.answers;
       const diag = computeDiagnosis();
       const { yCols } = buildTidyDatasetStructure();
+      const fileName = getExcelDownloadFilename();
       const f1 = sanitizeForR(state.config.factor1Name || 'tratamiento');
       const f2 = sanitizeForR(state.config.factor2Name || 'factor_b');
       const yMain = yCols[0] ? yCols[0].key : 'variable_y';
@@ -878,14 +1258,10 @@
       if (hasSubsamples()) randomTerms.push(`(1 | ${f1}:repeticion)`);
       if (hasRepeatedMeasures()) randomTerms.push('(1 | id_obs)');
 
-      const offsetComment = (a.M4_01.includes('3 o más') && a.M4_02.startsWith('No'))
-        ? '\n# Nota: Intervalos irregulares -> considerar corCAR1 y offset(log(dias_exposicion))'
-        : '';
-
-      let modelCode = '';
+      let modelBlock = '';
       if (a.M2_02.startsWith('Conteo')) {
         const randStr = randomTerms.length ? ` + ${randomTerms.join(' + ')}` : '';
-        modelCode = `# Ajuste GLMM / GLM para conteos${offsetComment}
+        modelBlock = `# Modelo Lineal Generalizado (Binomial Negativa / Poisson)
 modelo <- glmmTMB(${yMain} ~ ${factorTerm}${randStr},
                   family = nbinom2,
                   data = datos)
@@ -898,98 +1274,276 @@ testDispersion(sim_res)
 testZeroInflation(sim_res)`;
       } else if (a.M2_02.startsWith('Proporción') || a.M2_02.startsWith('Binaria')) {
         const randStr = randomTerms.length ? ` + ${randomTerms.join(' + ')}` : '';
-        modelCode = `# Ajuste GLMM / GLM Binomial${offsetComment}
+        modelBlock = `# Modelo Lineal Generalizado Binomial
 modelo <- glmmTMB(${yMain} ~ ${factorTerm}${randStr},
                   family = binomial(link = "logit"),
                   data = datos)
 summary(modelo)
 Anova(modelo, type = "III")
-
 sim_res <- simulateResiduals(fittedModel = modelo, plot = TRUE)`;
       } else if (randomTerms.length > 0) {
-        modelCode = `# Modelo Lineal Mixto (REML)${offsetComment}
+        modelBlock = `# Modelo Lineal Mixto (REML)
 modelo <- lmer(${yMain} ~ ${factorTerm} + ${randomTerms.join(' + ')}, data = datos)
 anova(modelo, type = 3)
 summary(modelo)
 
-# Verificación de supuestos sobre RESIDUOS
+# Verificación de supuestos en RESIDUOS del modelo
 residuos <- residuals(modelo)
 shapiro.test(residuos)
 qqnorm(residuos); qqline(residuos, col = "red")
 plot(fitted(modelo), residuos, main = "Residuos vs Ajustados"); abline(h = 0, col = "blue")`;
       } else {
-        modelCode = `# Modelo Lineal General (ANOVA)
+        modelBlock = `# Modelo Lineal General (ANOVA)
 modelo <- lm(${yMain} ~ ${factorTerm}, data = datos)
 Anova(modelo, type = "III")
 
-# Verificación de supuestos sobre RESIDUOS
+# Verificación de supuestos en RESIDUOS del modelo
 residuos <- residuals(modelo)
 shapiro.test(residuos)
 leveneTest(${yMain} ~ ${f1}, data = datos)
-par(mfrow = c(2, 2)); plot(modelo); par(mfrow = c(1, 1))`;
+par(mfrow = c(2, 2)); plot(modelo); par(mfrow = 1, 1)`;
       }
 
-      let postHocCode = '';
-      if (a.M1_04 === 'Comparar tratamientos o grupos' && a.M6_01 !== 'Ninguna') {
-        const method = a.M6_01.includes('testigo') ? 'trt.vs.ctrl' : 'pairwise';
-        postHocCode = `
-# 5. COMPARACIONES POST-HOC (α = ${a.M6_02})
-medias_aj <- emmeans(modelo, ~ ${factorTerm}, type = "response")
-print(medias_aj)
-contrast(medias_aj, method = "${method}", adjust = "tukey")`;
-      }
+      const postHocMethod = a.M6_01.includes('testigo') ? 'trt.vs.ctrl' : 'pairwise';
 
       return `# ==============================================================================
-# RStat · SCRIPT ESTADÍSTICO BASE (USO INTERNO DEL ASESOR)
-# Diseño: ${diag.design}
-# Modelo: ${diag.modelPlanA}
+# RStat · SCRIPT COMPLETO DE ANÁLISIS, GRÁFICOS Y EXPORTACIÓN DE TABLAS
+# Tesista: ${state.student.name || 'No especificado'}
+# Diseño:  ${diag.design}
+# Modelo:  ${diag.modelPlanA}
 # ==============================================================================
 
-# 1. PAQUETES
+# 1. CARGAR PAQUETES
 ${libs}
 
-# 2. IMPORTACIÓN DE PLANTILLA EXCEL
-datos <- read_excel("RStat_Plantilla_${f1}.xlsx", sheet = "Datos")
-
-datos <- datos %>%
+# 2. IMPORTAR BASE DE DATOS VALIDADA
+datos <- read_excel("${fileName}", sheet = "Datos") %>%
   mutate(
     ${usesBlocks() ? 'bloque = as.factor(bloque),\n    ' : ''}${f1} = as.factor(${f1})${hasMultipleFactors() ? `,\n    ${f2} = as.factor(${f2})` : ''}${hasRepeatedMeasures() ? ',\n    tiempo = as.factor(tiempo)' : ''}
   )
 
-# 3. EXPLORACIÓN
-glimpse(datos)
-summary(datos)
+# 3. AJUSTE DEL MODELO Y SUPUESTOS
+${modelBlock}
 
-# 4. AJUSTE DEL MODELO Y SUPUESTOS
-${modelCode}
-${postHocCode}
+# 4. MEDIAS AJUSTADAS, LETRAS DE SIGNIFICANCIA (α = ${a.M6_02}) Y GRÁFICO PUBLICABLE
+medias_aj <- emmeans(modelo, ~ ${factorTerm}, type = "response")
+letras <- cld(medias_aj, alpha = ${a.M6_02}, Letters = letters, adjust = "tukey")
+tabla_resultados <- as.data.frame(letras)
+print(tabla_resultados)
+
+# Gráfico de publicación con ggplot2
+col_media <- intersect(c("emmean", "response", "prob", "rate"), names(tabla_resultados))[1]
+col_lcl   <- intersect(c("lower.CL", "asymp.LCL"), names(tabla_resultados))[1]
+col_ucl   <- intersect(c("upper.CL", "asymp.UCL"), names(tabla_resultados))[1]
+
+grafico <- ggplot(tabla_resultados, aes(x = ${f1}, y = .data[[col_media]])) +
+  geom_col(fill = "#14533E", width = 0.58, alpha = 0.9) +
+  geom_errorbar(aes(ymin = .data[[col_lcl]], ymax = .data[[col_ucl]]), width = 0.2, linewidth = 0.7) +
+  geom_text(aes(y = .data[[col_ucl]], label = trimws(.group)), vjust = -0.5, fontface = "bold", size = 4) +
+  labs(
+    title = "Comparación de medias ajustadas (IC 95%)",
+    x = "${state.config.factor1Name || 'Tratamiento'}",
+    y = "${state.config.variablesY[0] ? `${state.config.variablesY[0].name} (${state.config.variablesY[0].unit})` : yMain}"
+  ) +
+  theme_classic(base_size = 13)
+
+print(grafico)
+ggsave("Grafico_${yMain}.png", grafico, width = 7, height = 5, dpi = 300)
+
+# 5. EXPORTAR TABLA DE RESULTADOS A EXCEL
+write_xlsx(list(Medias_Ajustadas = tabla_resultados), "Resultados_${yMain}.xlsx")
 `;
     }
 
-    function downloadRScript() {
-      const code = generateRScript();
-      const f1 = sanitizeForR(state.config.factor1Name || 'tesis');
-      const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+    function generateRAuditScript() {
+      const fileName = getExcelDownloadFilename();
+      const f1 = sanitizeForR(state.config.factor1Name || 'tratamiento');
+      return `# ==============================================================================
+# RStat · SCRIPT DE AUDITORÍA RÁPIDA DE EXCEL (CONTROL DE CALIDAD EN 5 SEGUNDOS)
+# Archivo: ${fileName}
+# ==============================================================================
+
+library(readxl)
+library(tidyverse)
+
+datos <- read_excel("${fileName}", sheet = "Datos")
+
+# 1. Estructura y tipos de columnas (verificar que variables Y sean <dbl> o <int>)
+glimpse(datos)
+
+# 2. Conteo de valores faltantes (NA) por columna
+na_resumen <- sapply(datos, function(x) sum(is.na(x)))
+print(na_resumen)
+
+# 3. Verificar balance de observaciones por tratamiento
+datos %>%
+  count(${f1}${hasMultipleFactors() ? `, ${sanitizeForR(state.config.factor2Name || 'factor_b')}` : ''}) %>%
+  print()
+
+# 4. Resumen estadístico rápido (mínimos, medianas, máximos) para detectar atípicos
+summary(datos)
+`;
+    }
+
+    function downloadTextFile(content, filename) {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `RStat_Script_${f1}.R`;
+      link.download = filename;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      showToast('Script .R descargado.', 'success');
+      showToast(`Archivo ${filename} descargado.`, 'success');
     }
 
     /* =========================================================================
-       COMPONENTES UI: RADIO CARDS CON TÍTULO EN NEGRITA + DESCRIPCIÓN DISCRETA
+       ASISTENTE METODOLÓGICO IA & MODO INSPECTOR VISUAL
        ========================================================================= */
-    function renderRadioGroup(id, label, helper, options, extraHtmlBelow = '') {
+    function toggleInspectorMode(forceState = null) {
+      state.inspectorMode = forceState !== null ? forceState : !state.inspectorMode;
+      document.body.classList.toggle('inspector-active', state.inspectorMode);
+      const btn = document.getElementById('btn-toggle-inspector');
+      const txt = document.getElementById('inspector-btn-text');
+      if (state.inspectorMode) {
+        btn.classList.remove('bg-forestSoft', 'text-forest');
+        btn.classList.add('bg-forest', 'text-white');
+        if (txt) txt.textContent = 'Inspector activo (haz clic en una duda)';
+        showToast('Modo Inspector activado: haz clic sobre cualquier pregunta para ver su explicación.', 'info');
+      } else {
+        btn.classList.add('bg-forestSoft', 'text-forest');
+        btn.classList.remove('bg-forest', 'text-white');
+        if (txt) txt.textContent = '¿Duda en un campo?';
+      }
+    }
+
+    function toggleAssistantDrawer(open) {
+      state.assistantOpen = open;
+      const drawer = document.getElementById('ai-drawer');
+      if (open) {
+        drawer.classList.remove('translate-x-full');
+        renderAssistantDrawer();
+      } else {
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    function explainFieldKey(fieldKey) {
+      const entry = FIELD_EXPLANATIONS[fieldKey];
+      if (!entry) return;
+      state.chatHistory.push({
+        role: 'ai',
+        title: entry.title,
+        body: entry.body,
+        example: entry.example
+      });
+      if (state.inspectorMode) {
+        toggleInspectorMode(false);
+      }
+      toggleAssistantDrawer(true);
+    }
+
+    // Interceptar clics cuando el Modo Inspector está activo
+    document.addEventListener('click', (e) => {
+      if (!state.inspectorMode) return;
+      const target = e.target.closest('.inspectable-block');
+      if (target) {
+        e.preventDefault();
+        e.stopPropagation();
+        const key = target.getAttribute('data-inspect-key');
+        if (key) explainFieldKey(key);
+      }
+    }, true);
+
+    function handleCustomAiQuestion(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-custom-input');
+      const q = (input.value || '').trim();
+      if (!q) return;
+      input.value = '';
+
+      state.chatHistory.push({ role: 'user', body: q });
+
+      const ql = q.toLowerCase();
+      let matchedKey = null;
+      if (ql.includes('pseudo') || ql.includes('submuestra') || ql.includes('unidad')) matchedKey = 'M3_03';
+      else if (ql.includes('bloque') || ql.includes('dbca') || ql.includes('dca')) matchedKey = 'M3_01';
+      else if (ql.includes('conteo') || ql.includes('porcentaje') || ql.includes('proporc') || ql.includes('normal')) matchedKey = 'M2_02';
+      else if (ql.includes('tiempo') || ql.includes('repetida') || ql.includes('trampa') || ql.includes('feromona')) matchedKey = 'M4_01';
+      else if (ql.includes('cuasi') || ql.includes('observacional')) matchedKey = 'M1_03';
+      else if (ql.includes('tukey') || ql.includes('dunnett') || ql.includes('testigo')) matchedKey = 'M6_01';
+      else if (ql.includes('cero')) matchedKey = 'M5_01';
+      else if (ql.includes('excel') || ql.includes('variable') || ql.includes('sanitiz')) matchedKey = 'M7_vars';
+      else if (ql.includes('univariado') || ql.includes('multivariado')) matchedKey = 'M2_01';
+
+      if (matchedKey && FIELD_EXPLANATIONS[matchedKey]) {
+        const entry = FIELD_EXPLANATIONS[matchedKey];
+        state.chatHistory.push({ role: 'ai', title: entry.title, body: entry.body, example: entry.example });
+      } else {
+        state.chatHistory.push({
+          role: 'ai',
+          title: 'Orientación metodológica',
+          body: 'Para darte una respuesta exacta sobre ese campo, activa el "Modo Inspector Visual" (botón verde arriba) y haz clic directamente sobre la pregunta o tarjeta donde tengas duda.',
+          example: 'También puedes probar las preguntas rápidas sugeridas justo debajo de este chat.'
+        });
+      }
+      renderAssistantDrawer();
+    }
+
+    function renderAssistantDrawer() {
+      const feed = document.getElementById('ai-chat-feed');
+      const chipsContainer = document.getElementById('ai-quick-chips');
+      if (!feed || !chipsContainer) return;
+
+      feed.innerHTML = state.chatHistory.map(msg => {
+        if (msg.role === 'user') {
+          return `
+            <div class="ml-8 bg-navy text-white rounded-xl rounded-br-sm px-3.5 py-2.5 text-xs leading-relaxed shadow-sm">
+              ${escapeHtml(msg.body)}
+            </div>
+          `;
+        }
+        return `
+          <div class="mr-3 bg-white border border-borderSubtle rounded-xl rounded-bl-sm p-3.5 text-xs leading-relaxed shadow-sm space-y-1.5">
+            ${msg.title ? `<div class="font-bold text-navy text-[13px]">${escapeHtml(msg.title)}</div>` : ''}
+            <p class="text-slate-700 whitespace-pre-line">${escapeHtml(msg.body)}</p>
+            ${msg.example ? `<div class="bg-forestSoft border border-emerald-200 text-forest rounded-lg p-2.5 text-[11.5px] font-medium mt-1">${escapeHtml(msg.example)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      feed.scrollTop = feed.scrollHeight;
+
+      const keys = STEP_QUICK_CHIPS[state.currentStep] || ['M3_03', 'M2_02'];
+      chipsContainer.innerHTML = keys.map(k => {
+        const item = FIELD_EXPLANATIONS[k];
+        if (!item) return '';
+        return `
+          <button type="button" onclick="explainFieldKey('${k}')"
+            class="text-left text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 hover:bg-forestSoft text-navy hover:text-forest border border-slate-200 transition-colors">
+            ${escapeHtml(item.title)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       COMPONENTES DE INTERFAZ (APP TILES, SIDEBAR Y PANEL DERECHO EN VIVO)
+       ========================================================================= */
+    function renderAppTileGroup(id, label, helper, options, extraHtmlBelow = '') {
       const currentVal = state.answers[id];
       return `
-        <div class="bg-white border border-cardBorder rounded-xl p-6 shadow-[0_1px_2px_rgba(15,41,66,0.03)]">
-          <label class="block text-[17px] font-bold text-slateDeep mb-1">${label}</label>
-          ${helper ? `<p class="text-sm text-slate-600 mb-4">${helper}</p>` : '<div class="mb-4"></div>'}
+        <div class="inspectable-block bg-white border border-borderSubtle rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,41,66,0.03)]" data-inspect-key="${id}">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <label class="block text-base sm:text-[17px] font-bold text-navy">${label}</label>
+            <button type="button" onclick="explainFieldKey('${id}')" class="text-slate-400 hover:text-forest p-1 rounded-md shrink-0" title="Explicar este campo">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </button>
+          </div>
+          ${helper ? `<p class="text-xs sm:text-sm text-slate-600 mb-4">${helper}</p>` : '<div class="mb-3"></div>'}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             ${options.map(opt => {
               const val = typeof opt === 'string' ? opt : opt.value;
@@ -999,13 +1553,13 @@ ${postHocCode}
               return `
                 <button type="button"
                   onclick="selectOption('${id}', '${val.replace(/'/g, "\\'")}')"
-                  class="option-card text-left px-4 py-3.5 rounded-lg border border-cardBorder flex items-start gap-3 ${isSelected ? 'selected' : ''}">
-                  <span class="mt-0.5 w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${isSelected ? 'border-forest bg-forest' : 'border-slate-300 bg-white'}">
-                    ${isSelected ? '<span class="w-1.5 h-1.5 rounded-full bg-white"></span>' : ''}
+                  class="app-tile text-left p-4 rounded-xl border border-borderSubtle bg-white flex items-start gap-3 ${isSelected ? 'selected' : ''}">
+                  <span class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${isSelected ? 'border-forest bg-forest text-white' : 'border-slate-300 bg-slate-50'}">
+                    ${isSelected ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
                   </span>
                   <span class="block leading-snug">
-                    <span class="text-[15px] font-semibold text-ink block">${title}</span>
-                    ${desc ? `<span class="text-xs text-slate-500 block mt-0.5 leading-relaxed">${desc}</span>` : ''}
+                    <span class="text-sm sm:text-[15px] font-bold text-ink block">${title}</span>
+                    ${desc ? `<span class="text-xs text-slate-500 block mt-1 leading-relaxed">${desc}</span>` : ''}
                   </span>
                 </button>
               `;
@@ -1016,163 +1570,258 @@ ${postHocCode}
       `;
     }
 
-    function renderSidebar() {
-      const nav = document.getElementById('sidebar-nav');
+    function renderNavigationAndSummary() {
       const step = state.currentStep;
-      const pct = Math.min(100, Math.round((Math.min(step, 7) / 7) * 100));
-      document.getElementById('progress-text').textContent = step <= 7 ? `${step} / 7` : 'Completado';
-      document.getElementById('progress-bar').style.width = step <= 7 ? `${pct}%` : '100%';
+      const stepObj = STEPS.find(s => s.id === step);
+      const pct = Math.round((step / 9) * 100);
 
-      nav.innerHTML = MODULES.map(m => {
-        const isActive = step === m.id;
-        const isDone = step > m.id;
+      // Topbar
+      document.getElementById('topbar-step-title').textContent = stepObj.title;
+      document.getElementById('topbar-progress-fill').style.width = `${pct}%`;
+      document.getElementById('topbar-progress-label').textContent = `${step} / 9`;
+
+      // Sidebar
+      const nav = document.getElementById('sidebar-nav');
+      nav.innerHTML = STEPS.map(s => {
+        const isActive = step === s.id;
+        const isDone = step > s.id;
         return `
-          <button type="button" onclick="goToStep(${m.id})"
-            class="w-full text-left px-3 py-2.5 rounded-lg flex items-center gap-3 transition-colors ${isActive ? 'bg-slateDeep text-white font-semibold' : 'text-slate-700 hover:bg-slate-100'}">
-            <span class="w-6 h-6 rounded-full text-xs flex items-center justify-center shrink-0 font-bold ${
-              isActive ? 'bg-white text-slateDeep' : isDone ? 'bg-forest text-white' : 'bg-slate-200 text-slate-600'
+          <button type="button" onclick="goToStep(${s.id})"
+            class="w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-3 transition-colors ${isActive ? 'bg-navy text-white font-bold shadow-sm' : 'text-slate-700 hover:bg-slate-100 font-medium'}">
+            <span class="w-6 h-6 rounded-lg text-xs flex items-center justify-center shrink-0 font-bold ${
+              isActive ? 'bg-forestMid text-white' : isDone ? 'bg-forestSoft text-forest border border-emerald-200' : 'bg-slate-100 text-slate-500'
             }">
-              ${isDone ? '✓' : (m.id === 8 ? '★' : m.id)}
+              ${isDone ? '✓' : s.id}
             </span>
-            <span class="text-sm truncate">${m.short}</span>
+            <span class="text-xs sm:text-[13px] truncate">${s.short}</span>
           </button>
         `;
       }).join('');
+
+      // Bottom action bar
+      const diag = computeDiagnosis();
+      document.getElementById('bottom-design-pill').textContent = diag.design;
+      const prevBtn = document.getElementById('btn-prev-step');
+      const nextBtn = document.getElementById('btn-next-step');
+      const nextLabel = document.getElementById('btn-next-label');
+
+      prevBtn.style.visibility = step === 1 ? 'hidden' : 'visible';
+      if (step === 9) {
+        nextBtn.style.visibility = 'hidden';
+      } else {
+        nextBtn.style.visibility = 'visible';
+        nextLabel.textContent = step === 7 ? 'Ver Diagnóstico y Entregables' : step === 8 ? 'Ir a Envío y Asesor' : 'Siguiente';
+      }
+
+      // Panel derecho en vivo
+      const totalRows = calculateTotalRows();
+      const alertsCount = getActiveAlerts().length;
+      const summaryEl = document.getElementById('live-summary-content');
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-appBg border border-borderSubtle">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">Diseño detectado</span>
+            <span class="font-serif font-bold text-base text-navy block mt-1 leading-snug">${diag.design}</span>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-forestSoft border border-emerald-200">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-forest block">Modelo sugerido (Plan A)</span>
+            <span class="font-bold text-xs text-ink block mt-1 leading-relaxed">${diag.modelPlanA}</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-xl bg-white border border-borderSubtle text-center">
+              <span class="text-[11px] text-slate-500 block">Filas Excel (N)</span>
+              <span class="font-serif font-bold text-xl text-navy">${totalRows}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-borderSubtle text-center">
+              <span class="text-[11px] text-slate-500 block">Alertas activas</span>
+              <span class="font-serif font-bold text-xl ${alertsCount > 0 ? 'text-amberWarm' : 'text-forest'}">${alertsCount}</span>
+            </div>
+          </div>
+
+          <div class="border-t border-borderSubtle pt-3 space-y-2 text-xs text-slate-600">
+            <div class="flex justify-between"><span>Variable Y:</span><strong class="text-ink">${state.answers.M2_02.split(' ')[0]}</strong></div>
+            <div class="flex justify-between"><span>Repeticiones (r):</span><strong class="text-ink">${state.answers.M3_04}</strong></div>
+            <div class="flex justify-between"><span>Significancia (α):</span><strong class="text-ink">${state.answers.M6_02}</strong></div>
+            <div class="flex justify-between"><span>Archivo Excel:</span><strong class="text-navy font-mono">${getExcelDownloadFilename()}</strong></div>
+          </div>
+        `;
+      }
     }
 
     /* =========================================================================
-       RENDERIZADO DE LOS 7 MÓDULOS Y PANTALLA DE RESULTADOS
+       RENDERIZADO DEL CONTENIDO DE CADA PASO (1 AL 9)
        ========================================================================= */
-    function renderCurrentView() {
-      renderSidebar();
-      const container = document.getElementById('main-content');
+    function renderWorkspace() {
+      renderNavigationAndSummary();
       const step = state.currentStep;
-      const modInfo = MODULES.find(m => m.id === step);
+      const stepObj = STEPS.find(s => s.id === step);
+      const container = document.getElementById('workspace-inner');
 
-      if (step === 8) {
-        container.innerHTML = renderResultsView(modInfo);
-        return;
-      }
+      let html = `
+        <div class="mb-6">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-forestSoft text-forest text-xs font-bold mb-2">
+            <span>Paso ${step} de 9</span>
+          </div>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-navy tracking-tight">${stepObj.title}</h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-1">${stepObj.desc}</p>
+        </div>
+      `;
 
-      let bodyHtml = '';
-
-      // MÓDULO 1
+      // ---------------- PASO 1 ----------------
       if (step === 1) {
-        bodyHtml += renderRadioGroup('M1_01', '¿Cuál es el nivel académico de tu tesis?', 'Calibra el rigor estadístico esperado en el modelo.', ['Licenciatura', 'Maestría', 'Doctorado']);
-        bodyHtml += renderRadioGroup('M1_02', '¿En qué etapa se encuentra tu investigación?', 'Adapta la redacción metodológica a tiempo futuro o pasado.', [
-          { value: 'Anteproyecto (sin datos)', title: 'Anteproyecto', desc: '(aún sin datos; redacta la metodología en futuro)' },
-          { value: 'Análisis de resultados (ya tengo datos)', title: 'Análisis de resultados', desc: '(ya cuento con datos recolectados)' }
-        ]);
-        bodyHtml += renderRadioGroup('M1_03', '¿Cuál es el enfoque principal de tu estudio?', 'Define si existe manipulación activa de tratamientos y asignación al azar.', [
-          { value: 'Experimental', title: 'Experimental', desc: '(manipulas tratamientos y los asignas al azar a tus unidades)' },
-          { value: 'Cuasi-experimental', title: 'Cuasi-experimental', desc: '(aplicas tratamientos, pero en grupos ya formados sin asignación al azar; ej. comparar dos parcelas o ranchos ya establecidos)' },
-          { value: 'Observacional', title: 'Observacional', desc: '(solo mides o registras lo que ocurre sin manipular tratamientos)' }
-        ]);
-        bodyHtml += renderRadioGroup('M1_04', '¿Cuál es tu objetivo estadístico principal?', 'Determina la familia de modelos base.', [
-          'Comparar tratamientos o grupos',
-          'Evaluar relación o correlación',
-          'Predecir una respuesta',
-          'Agrupar o clasificar',
-          'Analizar tiempo al evento (supervivencia)'
-        ]);
-      }
+        html += `
+          <div class="space-y-5">
+            <!-- Identificación opcional del tesista -->
+            <div class="inspectable-block bg-white border border-borderSubtle rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,41,66,0.03)]" data-inspect-key="student_info">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-base font-bold text-navy">Identificación del Tesista y Proyecto (Opcional)</h3>
+                  <p class="text-xs text-slate-500">Personaliza el nombre de tu archivo Excel y tus datos de envío al asesor.</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Nombre completo del tesista</label>
+                  <input type="text" value="${escapeHtml(state.student.name)}" oninput="updateStudent('name', this.value)"
+                    placeholder="Ej. Carlos Méndez López"
+                    class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-forest" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Institución / Programa</label>
+                  <input type="text" value="${escapeHtml(state.student.institution)}" oninput="updateStudent('institution', this.value)"
+                    placeholder="Ej. Facultad de Ciencias Agrícolas"
+                    class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-forest" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Título tentativo de la tesis</label>
+                  <input type="text" value="${escapeHtml(state.student.thesisTitle)}" oninput="updateStudent('thesisTitle', this.value)"
+                    placeholder="Ej. Efecto de biofertilizantes sobre el rendimiento de maíz en campo"
+                    class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-forest" />
+                </div>
+              </div>
+            </div>
 
-      // MÓDULO 2
-      if (step === 2) {
-        const m2Box = `
-          <div class="mt-4 bg-paper border border-cardBorder rounded-lg p-4 text-sm text-slate-700 space-y-2">
-            <div class="font-bold text-slateDeep text-xs uppercase tracking-wider">Ejemplos rápidos para elegir correctamente</div>
-            <p><strong class="text-forest">Univariado:</strong> aunque midas varias variables en tu tesis (ej. <em>altura, peso y rendimiento</em>), analizas cada una por separado en su propio modelo. Es la ruta estándar en la mayoría de los ensayos.</p>
-            <p><strong class="text-slateDeep">Multivariado:</strong> todas las variables entran juntas en un solo análisis para evaluar perfiles o similitud global (ej. <em>15 compuestos químicos</em> o <em>10 especies analizadas en conjunto</em>).</p>
+            ${renderAppTileGroup('M1_01', 'Nivel académico de la investigación', 'Se utiliza únicamente para calibrar alertas de complejidad; no se incluirá en la redacción de tu metodología.', ['Licenciatura', 'Maestría', 'Doctorado'])}
+
+            ${renderAppTileGroup('M1_02', 'Etapa actual de tu tesis', 'Define el tiempo verbal inicial de tu metodología propuesta.', [
+              { value: 'Anteproyecto (sin datos)', title: 'Anteproyecto / Protocolo', desc: '(aún sin datos; redacta la metodología en tiempo futuro)' },
+              { value: 'Análisis de resultados (ya tengo datos)', title: 'Tesis / Artículo con datos', desc: '(ya recolectaste los datos; redacta en tiempo pasado)' }
+            ])}
+
+            ${renderAppTileGroup('M1_03', 'Enfoque principal del estudio', 'Determina si existe manipulación de tratamientos y asignación aleatoria.', [
+              { value: 'Experimental', title: 'Experimental', desc: '(manipulas tratamientos y los asignas al azar a tus unidades)' },
+              { value: 'Cuasi-experimental', title: 'Cuasi-experimental', desc: '(aplicas tratamientos, pero en grupos ya formados sin asignación al azar; ej. comparar dos parcelas o ranchos ya establecidos)' },
+              { value: 'Observacional', title: 'Observacional', desc: '(solo mides o registras lo que ocurre sin manipular tratamientos)' }
+            ])}
+
+            ${renderAppTileGroup('M1_04', 'Objetivo estadístico principal', 'Define la familia de modelos estadísticos a utilizar.', [
+              'Comparar tratamientos o grupos',
+              'Evaluar relación o correlación',
+              'Predecir una respuesta',
+              'Agrupar o clasificar',
+              'Analizar tiempo al evento (supervivencia)'
+            ])}
           </div>
         `;
-        bodyHtml += renderRadioGroup('M2_01', '¿Cómo analizarás tus variables de respuesta (Y)?', '', [
-          { value: 'Una a la vez (Univariado)', title: 'Una a la vez (Univariado)', desc: 'Un modelo estadístico independiente por cada variable Y.' },
+      }
+
+      // ---------------- PASO 2 ----------------
+      if (step === 2) {
+        const m2Box = `
+          <div class="mt-4 bg-appBg border border-borderSubtle rounded-xl p-3.5 text-xs text-slate-700 space-y-1.5">
+            <p><strong class="text-forest">Univariado:</strong> aunque midas varias variables (ej. <em>altura, peso y rendimiento</em>), analizas cada una en su propio modelo independiente.</p>
+            <p><strong class="text-navy">Multivariado:</strong> todas las variables entran juntas en un solo análisis para evaluar perfiles globales (ej. <em>15 compuestos químicos</em> o <em>10 especies</em>).</p>
+          </div>
+        `;
+        html += `<div class="space-y-5">`;
+        html += renderAppTileGroup('M2_01', '¿Cómo analizarás tus variables de respuesta (Y)?', '', [
+          { value: 'Una a la vez (Univariado)', title: 'Una a la vez (Univariado)', desc: 'Un análisis independiente por cada variable Y.' },
           { value: 'Varias simultáneamente (Multivariado)', title: 'Varias simultáneamente (Multivariado)', desc: 'Múltiples variables Y analizadas en conjunto.' }
         ], m2Box);
 
-        bodyHtml += renderRadioGroup('M2_02', '¿Cuál es la naturaleza de tu variable de respuesta principal (Y)?', 'Filtro crítico para seleccionar la distribución estadística adecuada.', [
+        html += renderAppTileGroup('M2_02', 'Naturaleza de tu variable de respuesta principal (Y)', 'Filtro clave para definir la distribución de probabilidad.', [
           { value: 'Continua (peso, altura, rendimiento)', title: 'Continua', desc: '(peso, altura, rendimiento, concentración)' },
           { value: 'Conteo (n.° de insectos, frutos)', title: 'Conteo', desc: '(número entero de insectos, frutos, plantas)' },
-          { value: 'Proporción o porcentaje (mortalidad, germinación)', title: 'Proporción o porcentaje', desc: '(mortalidad, germinación, incidencia %)' },
+          { value: 'Proporción con denominador (germinación, mortalidad)', title: 'Proporción con denominador', desc: '(ej. 18 semillas germinadas de 50 evaluadas)' },
+          { value: 'Porcentaje continuo (cobertura, humedad %)', title: 'Porcentaje continuo', desc: '(ej. cobertura vegetal 45.5%, humedad %)' },
           { value: 'Binaria (sí-no, vivo-muerto)', title: 'Binaria', desc: '(sí/no, vivo/muerto, presencia/ausencia)' },
-          { value: 'Ordinal (escalas de daño 1-5)', title: 'Ordinal', desc: '(escalas de daño o severidad 1 a 5)' },
-          { value: 'Nominal (categorías sin orden)', title: 'Nominal', desc: '(categorías cualitativas sin orden jerárquico)' }
+          { value: 'Ordinal (escalas de daño 1-5)', title: 'Ordinal', desc: '(escalas de severidad o daño 1 a 5)' }
         ]);
 
-        bodyHtml += renderRadioGroup('M2_03', '¿Qué tipo de variables explicativas o factores (X) tienes?', '', [
+        html += renderAppTileGroup('M2_03', 'Tipo de variables explicativas o factores (X)', '', [
           { value: 'Solo categóricas', title: 'Solo categóricas', desc: '(ej. variedades, productos, tipos de sustrato, tratamientos)' },
           { value: 'Solo continuas', title: 'Solo continuas', desc: '(ej. temperatura, pH, dosis cuantitativas exactas)' },
-          { value: 'Mixtas', title: 'Mixtas', desc: '(ej. comparar 3 variedades bajo distintas dosis de fertilizante o temperaturas)' }
+          { value: 'Mixtas', title: 'Mixtas', desc: '(ej. comparar 3 variedades bajo distintas dosis o temperaturas)' }
         ]);
 
         if (hasCategoricalX()) {
-          bodyHtml += renderRadioGroup(
-            'M2_04',
-            '¿Cuántos factores categóricos (tratamientos o fuentes de variación controlada) evalúas simultáneamente?',
-            'Un factor es una variable que controlas; ej. "Variedad" = 1 factor; "Variedad × Fertilización" = 2 factores.',
-            ['1 factor', '2 factores', '3 o más factores']
-          );
+          html += renderAppTileGroup('M2_04', '¿Cuántos factores categóricos (tratamientos) evalúas simultáneamente?', 'Un factor es una variable controlada; ej. "Variedad" = 1 factor; "Variedad × Fertilización" = 2 factores.', ['1 factor', '2 factores', '3 o más factores']);
         }
         if (isExperimental()) {
-          bodyHtml += renderRadioGroup('M2_05', '¿Tu experimento incluye un tratamiento testigo o control?', '', ['Sí', 'No']);
+          html += renderAppTileGroup('M2_05', '¿Tu experimento incluye un tratamiento testigo o control?', '', ['Sí', 'No']);
         }
-        bodyHtml += renderRadioGroup('M2_06', '¿Cómo consideras el efecto de tus factores?', '', [
+        html += renderAppTileGroup('M2_06', 'Efecto de tus factores en el modelo', '', [
           { value: 'Todos fijos', title: 'Todos fijos', desc: '(interesan únicamente los niveles específicos que evalúas)' },
           { value: 'Mixtos (factores fijos + aleatorios)', title: 'Mixtos', desc: '(factores fijos + aleatorios como bloques, lotes o localidades)' }
         ]);
+        html += `</div>`;
       }
 
-      // MÓDULO 3
+      // ---------------- PASO 3 ----------------
       if (step === 3) {
+        html += `<div class="space-y-5">`;
         if (isExperimental()) {
-          bodyHtml += renderRadioGroup('M3_01', '¿Las condiciones del sitio o material experimental son homogéneas?', 'Determina si necesitas bloques para controlar gradientes de variación.', [
-            { value: 'Sí, totalmente homogéneas (DCA)', title: 'Sí, totalmente homogéneas', desc: '(ej. laboratorio o invernadero uniforme → DCA)' },
-            { value: 'Hay 1 fuente de variación (DBCA)', title: 'Hay 1 fuente de variación', desc: '(ej. pendiente, fertilidad o lote → DBCA)' },
-            { value: 'Hay 2 fuentes de variación perpendiculares (Cuadrado Latino)', title: 'Hay 2 fuentes perpendiculares', desc: '(ej. pendiente + sombra → Cuadrado Latino)' }
+          html += renderAppTileGroup('M3_01', 'Homogeneidad del sitio o material experimental', 'Define si requieres bloques para controlar gradientes de variación ambiental.', [
+            { value: 'Sí, totalmente homogéneas (DCA)', title: 'Totalmente homogéneas (DCA)', desc: '(ej. laboratorio o invernadero uniforme)' },
+            { value: 'Hay 1 fuente de variación (DBCA)', title: 'Hay 1 fuente de variación (DBCA)', desc: '(ej. pendiente, fertilidad o lote)' },
+            { value: 'Hay 2 fuentes de variación perpendiculares (Cuadrado Latino)', title: '2 fuentes perpendiculares (Cuadrado Latino)', desc: '(ej. pendiente + gradiente de sombra)' }
           ]);
           if (hasMultipleFactors()) {
-            bodyHtml += renderRadioGroup('M3_02', 'Si tienes 2 o más factores, ¿todos se pueden aleatorizar con la misma facilidad?', '', [
-              { value: 'Sí, todas las combinaciones al azar (Factorial completo)', title: 'Sí, todas al azar', desc: '(Factorial completo)' },
-              { value: 'No, un factor requiere unidades grandes (Parcelas Divididas Split-Plot)', title: 'Un factor requiere unidades grandes', desc: '(Parcelas Divididas / Split-Plot)' },
-              { value: 'Un factor está anidado dentro de otro (Diseño Anidado)', title: 'Factor anidado dentro de otro', desc: '(Diseño Anidado)' }
+            html += renderAppTileGroup('M3_02', 'Facilidad de aleatorización entre factores', '', [
+              { value: 'Sí, todas las combinaciones al azar (Factorial completo)', title: 'Todas las combinaciones al azar', desc: '(Factorial completo)' },
+              { value: 'No, un factor requiere unidades grandes (Parcelas Divididas Split-Plot)', title: 'Un factor en unidades grandes', desc: '(Parcelas Divididas / Split-Plot)' },
+              { value: 'Un factor está anidado dentro de otro (Diseño Anidado)', title: 'Factor anidado en otro', desc: '(Diseño Anidado)' }
             ]);
           }
-          bodyHtml += renderRadioGroup('M3_03', '¿Qué recibe físicamente el tratamiento (Unidad Experimental) vs. sobre qué mides el dato (Unidad de Observación)?', '', [
-            { value: 'Coinciden en la misma unidad', title: 'Coinciden en la misma unidad', desc: '(ej. aplico el tratamiento a 1 planta o 1 ha y mido esa misma unidad)' },
+          html += renderAppTileGroup('M3_03', 'Unidad Experimental (UE) vs. Unidad de Observación (UO)', 'Diferencia entre qué recibe el tratamiento y sobre qué mides.', [
+            { value: 'Coinciden en la misma unidad', title: 'Coinciden en la misma unidad', desc: '(ej. aplico a 1 planta o 1 parcela y mido esa misma unidad)' },
             { value: 'Aplico a un grupo y mido varios individuos dentro de él', title: 'Aplico a un grupo y mido varios individuos', desc: '(ej. aplico a 1 parcela y mido 10 plantas dentro de ella)' }
           ]);
-          bodyHtml += `
-            <div class="bg-white border border-cardBorder rounded-xl p-6 shadow-[0_1px_2px_rgba(15,41,66,0.03)]">
-              <label for="input-m3-04" class="block text-[17px] font-bold text-slateDeep mb-1">¿Cuántas repeticiones verdaderas (r) tienes por cada tratamiento?</label>
-              <p class="text-sm text-slate-600 mb-4">Ingresa un número entero exacto. Este valor se sincronizará automáticamente con el <strong>Módulo 7</strong> para generar tu Excel.</p>
-              <div class="flex items-center gap-4">
+          html += `
+            <div class="inspectable-block bg-white border border-borderSubtle rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,41,66,0.03)]" data-inspect-key="M3_04">
+              <label for="input-m3-04" class="block text-base sm:text-[17px] font-bold text-navy mb-1">Número de repeticiones verdaderas (r) por tratamiento</label>
+              <p class="text-xs sm:text-sm text-slate-600 mb-4">Este valor entero se sincroniza automáticamente con el <strong>Paso 7</strong> para generar las filas de tu Excel.</p>
+              <div class="flex items-center gap-3">
                 <input id="input-m3-04" type="number" min="1" max="50" value="${state.answers.M3_04}"
                   oninput="updateRepsSynced(this.value)"
-                  class="w-32 px-4 py-2.5 rounded-lg border border-slate-300 text-lg font-bold text-slateDeep focus:outline-none focus:border-forest" />
-                <span class="text-sm text-slate-600">repeticiones verdaderas por tratamiento</span>
+                  class="w-28 px-4 py-2.5 rounded-xl border border-slate-300 text-lg font-extrabold text-navy focus:outline-none focus:border-forest" />
+                <span class="text-sm font-medium text-slate-600">repeticiones verdaderas</span>
               </div>
             </div>
           `;
         } else {
-          bodyHtml += renderRadioGroup('M3_05', '¿Cómo seleccionaste tus unidades de muestreo?', 'Al ser un estudio observacional, se omite la aleatorización de tratamientos.', [
+          html += renderAppTileGroup('M3_05', 'Tipo de muestreo empleado', 'Al ser un estudio observacional, se omite la asignación aleatoria de tratamientos.', [
             'Aleatorio simple', 'Sistemático', 'Estratificado', 'Por conglomerados', 'Por conveniencia'
           ]);
         }
-        bodyHtml += renderRadioGroup('M3_06', '¿Tus datos están balanceados?', 'Mismo número de observaciones en todos los tratamientos o grupos.', [
+        html += renderAppTileGroup('M3_06', 'Balanceo del conjunto de datos', '', [
           'Sí, totalmente balanceado',
           'No, hay datos faltantes o grupos de distinto tamaño'
         ]);
+        html += `</div>`;
       }
 
-      // MÓDULO 4
+      // ---------------- PASO 4 ----------------
       if (step === 4) {
         const m4Note = `
-          <div class="mt-4 bg-paper border-l-4 border-slateDeep rounded-r-lg p-3.5 text-sm text-slate-700">
-            <strong class="text-slateDeep">Nota técnica:</strong> aunque renueves trampas, cebos o difusores de feromona periódicamente, si el sitio físico o la parcela evaluada es la misma, sigue siendo un diseño de <strong>Medidas Repetidas</strong>.
+          <div class="mt-4 bg-appBg border-l-4 border-navy rounded-r-xl p-3.5 text-xs text-slate-700">
+            <strong>Nota de campo:</strong> aunque renueves trampas, cebos o difusores periódicamente, si el sitio físico o la parcela evaluada es la misma, sigue siendo <strong>Medidas Repetidas</strong>.
           </div>
         `;
-        bodyHtml += renderRadioGroup('M4_01', '¿Mides la misma unidad experimental varias veces a lo largo del tiempo?', '', [
+        html += `<div class="space-y-5">`;
+        html += renderAppTileGroup('M4_01', 'Mediciones sobre la misma unidad a lo largo del tiempo', '', [
           'No, solo una medición final',
           'Sí, 2 veces (antes y después)',
           'Sí, 3 o más veces (seguimiento temporal)'
@@ -1180,38 +1829,42 @@ ${postHocCode}
 
         if (state.answers.M4_01.includes('3 o más')) {
           const irregNote = state.answers.M4_02.startsWith('No') ? `
-            <div class="mt-4 bg-amberBg border border-amber-300 rounded-lg p-3.5 text-sm text-amberText">
-              <strong>Sugerencia para intervalos irregulares:</strong> usa una estructura de autocorrelación temporal continua (<code class="font-mono text-xs bg-white/70 px-1 rounded">corCAR1</code>) y, en conteos de trampeo, considera agregar <code class="font-mono text-xs bg-white/70 px-1 rounded">offset(log(dias_exposicion))</code>.
+            <div class="mt-4 bg-amberSoft border border-amber-300 rounded-xl p-3.5 text-xs text-amberWarm">
+              <strong>Sugerencia técnica:</strong> con intervalos irregulares usa autocorrelación continua (<code class="font-mono bg-white/70 px-1 rounded">corCAR1</code>) y, en trampeo, considera <code class="font-mono bg-white/70 px-1 rounded">offset(log(dias))</code>.
             </div>
           ` : '';
-          bodyHtml += renderRadioGroup('M4_02', 'Si mides en el tiempo, ¿los intervalos entre mediciones son iguales?', '', ['Sí', 'No, intervalos irregulares'], irregNote);
+          html += renderAppTileGroup('M4_02', 'Regularidad de los intervalos entre mediciones', '', ['Sí', 'No, intervalos irregulares'], irregNote);
         }
 
-        bodyHtml += renderRadioGroup('M4_03', '¿Tus unidades tienen coordenadas geográficas y proximidad física relevante?', '', [
+        html += renderAppTileGroup('M4_03', 'Ubicación geográfica y proximidad espacial', '', [
           'No aplica',
           'Sí, en campo aleatorizadas en bloques',
           'Sí, quiero analizar patrones o mapas de distribución'
         ]);
-        bodyHtml += renderRadioGroup('M4_04', '¿Tu experimento se repite en múltiples sitios (localidades) o ciclos (años)?', '', ['No', 'Sí']);
+        html += renderAppTileGroup('M4_04', 'Repetición en múltiples sitios (localidades) o ciclos (años)', '', ['No', 'Sí']);
+        html += `</div>`;
       }
 
-      // MÓDULO 5
+      // ---------------- PASO 5 ----------------
       if (step === 5) {
+        html += `<div class="space-y-5">`;
         if (state.answers.M2_02.startsWith('Conteo') || state.answers.M2_02.startsWith('Proporción')) {
-          bodyHtml += renderRadioGroup('M5_01', 'Por la naturaleza de tu estudio (o al revisar tu base), ¿esperas o ves un exceso de ceros?', 'Ej. muchas trampas o parcelas con valor igual a 0.', ['No', 'Sí, muchos ceros', 'No lo sé']);
+          html += renderAppTileGroup('M5_01', '¿Esperas o ves un exceso de ceros en tus datos?', 'Ej. muchas trampas o parcelas con valor igual a 0.', ['No', 'Sí, muchos ceros', 'No lo sé']);
         }
-        bodyHtml += renderRadioGroup('M5_02', 'Si al correr el modelo no se cumplen los supuestos clásicos, ¿qué Plan B prefieres incluir en tu metodología?', 'Los supuestos siempre se verifican sobre los residuos del modelo ajustado, nunca sobre los datos crudos.', [
+        html += renderAppTileGroup('M5_02', 'Plan B: Si fallan los supuestos clásicos en residuos, ¿qué ruta prefieres en tu metodología?', 'Los supuestos siempre se verifican sobre los residuos del modelo ajustado, nunca sobre los datos crudos.', [
           { value: 'Modelos Lineales Generalizados - GLM', title: 'Modelos Lineales Generalizados - GLM', desc: '(ej. Poisson, Binomial Negativa, Binomial)' },
           { value: 'Transformación de datos', title: 'Transformación de datos', desc: '(ej. logaritmo log(x), raíz cuadrada √x, arcoseno)' },
           { value: 'Pruebas no paramétricas', title: 'Pruebas no paramétricas', desc: '(ej. Kruskal-Wallis, Friedman, Mann-Whitney)' },
-          { value: 'Que la app elija la mejor ruta', title: 'Que la app elija la mejor ruta', desc: '(selección automática según la naturaleza de tus datos)' }
+          { value: 'Que la app elija la mejor ruta', title: 'Que la app elija la mejor ruta', desc: '(selección automática según el comportamiento de tus datos)' }
         ]);
+        html += `</div>`;
       }
 
-      // MÓDULO 6
+      // ---------------- PASO 6 ----------------
       if (step === 6) {
+        html += `<div class="space-y-5">`;
         if (state.answers.M1_04 === 'Comparar tratamientos o grupos') {
-          bodyHtml += renderRadioGroup('M6_01', 'Si hay diferencias significativas, ¿qué comparaciones necesitas?', '', [
+          html += renderAppTileGroup('M6_01', 'Tipo de comparaciones posteriores (Post-hoc)', '', [
             'Todos contra todos',
             'Todos contra un testigo',
             'Contrastes específicos planificados',
@@ -1219,45 +1872,42 @@ ${postHocCode}
             'Ninguna'
           ]);
         }
-        bodyHtml += renderRadioGroup('M6_02', 'Nivel de significancia (α)', '', ['0.05', '0.01', '0.10']);
-        bodyHtml += renderRadioGroup('M6_03', 'Software estadístico de preferencia', '', ['R / RStudio', 'Python', 'InfoStat', 'SAS', 'SPSS', 'Jamovi', 'Otro']);
+        html += renderAppTileGroup('M6_02', 'Nivel de significancia (α)', '', ['0.05', '0.01', '0.10']);
+        html += renderAppTileGroup('M6_03', 'Software estadístico', '', ['R / RStudio', 'Python', 'InfoStat', 'SAS', 'SPSS', 'Jamovi', 'Otro']);
+        html += `</div>`;
       }
 
-      // MÓDULO 7
+      // ---------------- PASO 7 ----------------
       if (step === 7) {
-        bodyHtml += renderModule7Form();
+        html += renderStep7Form();
       }
 
-      const modAlerts = getActiveAlerts(step);
-      const alertsHtml = modAlerts.length ? `<div class="space-y-3 mt-6">${modAlerts.map(renderAlertBox).join('')}</div>` : '';
+      // ---------------- PASO 8: DIAGNÓSTICO Y ENTREGABLES ----------------
+      if (step === 8) {
+        html += renderStep8Results();
+      }
 
-      container.innerHTML = `
-        <div class="mb-7">
-          <p class="text-xs font-bold uppercase tracking-wider text-forest mb-1.5">Paso ${step} de 7</p>
-          <h2 class="font-serif text-3xl font-bold text-slateDeep tracking-tight">${modInfo.title}</h2>
-          <p class="text-slate-600 mt-1.5 text-base">${modInfo.desc}</p>
-        </div>
+      // ---------------- PASO 9: ENVÍO Y ESPACIO RESERVADO DEL ASESOR ----------------
+      if (step === 9) {
+        html += renderStep9AdvisorAndSend();
+      }
 
-        <div class="space-y-5">${bodyHtml}</div>
-        ${alertsHtml}
+      // Mostrar alertas del paso actual (para pasos 1 al 7)
+      if (step <= 7) {
+        const modAlerts = getActiveAlerts(step);
+        if (modAlerts.length) {
+          html += `<div class="space-y-3 mt-6">${modAlerts.map(renderAlertCard).join('')}</div>`;
+        }
+      }
 
-        <div class="mt-10 pt-6 border-t border-cardBorder flex items-center justify-between gap-4">
-          <button type="button" onclick="goToStep(${step - 1})"
-            class="px-5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold hover:bg-slate-50 transition-colors ${step === 1 ? 'invisible' : ''}">
-            ← Anterior
-          </button>
-          <button type="button" onclick="goToStep(${step + 1})"
-            class="px-6 py-2.5 rounded-lg bg-forest text-white font-semibold hover:bg-emerald-900 transition-colors">
-            ${step === 7 ? 'Ver Diagnóstico y Entregables →' : 'Siguiente módulo →'}
-          </button>
-        </div>
-      `;
+      container.innerHTML = html;
+      if (state.assistantOpen) renderAssistantDrawer();
     }
 
     /* =========================================================================
-       MÓDULO 7: TABLAS DINÁMICAS DE NIVELES Y DESCRIPCIÓN DE TRATAMIENTOS
+       PASO 7: FORMULARIO DE TABLAS DE TRATAMIENTOS Y VARIABLES
        ========================================================================= */
-    function renderFactorTableBlock(factorNum) {
+    function renderFactorBlock(factorNum) {
       const isF1 = factorNum === 1;
       const nameKey = isF1 ? 'factor1Name' : 'factor2Name';
       const countKey = isF1 ? 'factor1Count' : 'factor2Count';
@@ -1267,35 +1917,29 @@ ${postHocCode}
       const levels = state.config[levelsKey];
 
       return `
-        <div class="border border-cardBorder rounded-xl p-5 bg-paper/50 space-y-4">
+        <div class="border border-borderSubtle rounded-xl p-4 sm:p-5 bg-appBg/60 space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
             <div class="md:col-span-7">
-              <label class="block text-sm font-bold text-slateDeep mb-1">
-                ${isF1 ? 'Nombre del Factor 1' : 'Nombre del Factor 2'}
-              </label>
-              <p class="text-xs text-slate-500 mb-1.5">
-                ${isF1 ? '(Factor = variable que evalúas; ej. Tratamiento, Variedad, Dosis)' : '(Segundo factor del arreglo factorial o parcelas divididas)'}
-              </p>
+              <label class="block text-sm font-bold text-navy mb-0.5">${isF1 ? 'Nombre del Factor 1' : 'Nombre del Factor 2'}</label>
+              <p class="text-xs text-slate-500 mb-1.5">${isF1 ? '(Factor = variable que evalúas; ej. Tratamiento, Variedad, Dosis)' : '(Segundo factor del arreglo)'}</p>
               <input type="text" value="${escapeHtml(fName)}" oninput="updateConfig('${nameKey}', this.value)"
-                class="w-full px-3.5 py-2 rounded-lg border border-slate-300 bg-white font-semibold text-ink focus:outline-none focus:border-forest" />
+                class="w-full px-3.5 py-2 rounded-lg border border-slate-300 bg-white font-bold text-ink focus:outline-none focus:border-forest" />
             </div>
             <div class="md:col-span-5">
-              <label class="block text-sm font-bold text-slateDeep mb-1">¿Cuántos niveles o tratamientos tiene?</label>
-              <p class="text-xs text-slate-500 mb-1.5">La tabla inferior se ajustará automáticamente.</p>
-              <input type="number" min="1" max="30" value="${fCount}"
-                oninput="updateFactorCount(${factorNum}, this.value)"
-                class="w-full px-3.5 py-2 rounded-lg border border-slate-300 bg-white font-bold text-slateDeep focus:outline-none focus:border-forest" />
+              <label class="block text-sm font-bold text-navy mb-0.5">¿Cuántos niveles tiene?</label>
+              <p class="text-xs text-slate-500 mb-1.5">Ajusta las filas de la tabla inferior.</p>
+              <input type="number" min="1" max="30" value="${fCount}" oninput="updateFactorCount(${factorNum}, this.value)"
+                class="w-full px-3.5 py-2 rounded-lg border border-slate-300 bg-white font-extrabold text-navy focus:outline-none focus:border-forest" />
             </div>
           </div>
 
-          <!-- Tabla editable No. | Nivel / Código | Descripción detallada -->
-          <div class="overflow-x-auto border border-cardBorder rounded-lg bg-white">
+          <div class="overflow-x-auto border border-borderSubtle rounded-xl bg-white">
             <table class="w-full text-sm text-left border-collapse">
               <thead>
-                <tr class="bg-slateDeep text-white text-xs uppercase tracking-wider">
-                  <th class="px-3 py-2.5 w-14 text-center font-semibold">No.</th>
-                  <th class="px-3 py-2.5 w-40 font-semibold">Nivel / Código</th>
-                  <th class="px-3 py-2.5 font-semibold">Descripción detallada (para tesis / artículo)</th>
+                <tr class="bg-navy text-white text-xs uppercase tracking-wider">
+                  <th class="px-3 py-2.5 w-14 text-center font-bold">No.</th>
+                  <th class="px-3 py-2.5 w-36 font-bold">Nivel / Código</th>
+                  <th class="px-3 py-2.5 font-bold">Descripción detallada (para tesis / artículo)</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-200">
@@ -1306,13 +1950,13 @@ ${postHocCode}
                       <input type="text" value="${escapeHtml(lv.code)}"
                         oninput="updateFactorLevel(${factorNum}, ${idx}, 'code', this.value)"
                         placeholder="${isF1 ? 'T' + idx : 'B' + idx}"
-                        class="w-full px-2.5 py-1.5 rounded border border-slate-300 font-mono text-sm font-semibold text-slateDeep focus:outline-none focus:border-forest" />
+                        class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono text-sm font-bold text-navy focus:outline-none focus:border-forest" />
                     </td>
                     <td class="px-2.5 py-2">
                       <input type="text" value="${escapeHtml(lv.desc)}"
                         oninput="updateFactorLevel(${factorNum}, ${idx}, 'desc', this.value)"
-                        placeholder="${idx === 0 && isF1 ? 'Ej. Testigo absoluto sin aplicación' : 'Ej. Dosis, concentración o característica del tratamiento'}"
-                        class="w-full px-2.5 py-1.5 rounded border border-slate-300 text-sm text-ink focus:outline-none focus:border-forest" />
+                        placeholder="${idx === 0 && isF1 ? 'Ej. Testigo absoluto (sin aplicación)' : 'Ej. Dosis, producto o descripción del tratamiento'}"
+                        class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm text-ink focus:outline-none focus:border-forest" />
                     </td>
                   </tr>
                 `).join('')}
@@ -1323,59 +1967,57 @@ ${postHocCode}
       `;
     }
 
-    function renderModule7Form() {
+    function renderStep7Form() {
       const c = state.config;
       const totalRows = calculateTotalRows();
       return `
-        <div class="bg-white border border-cardBorder rounded-xl p-6 space-y-6 shadow-[0_1px_2px_rgba(15,41,66,0.03)]">
+        <div class="inspectable-block bg-white border border-borderSubtle rounded-2xl p-5 sm:p-6 space-y-6 shadow-[0_1px_3px_rgba(15,41,66,0.03)]" data-inspect-key="M7_factors">
+          ${renderFactorBlock(1)}
+          ${hasMultipleFactors() ? renderFactorBlock(2) : ''}
 
-          ${renderFactorTableBlock(1)}
-          ${hasMultipleFactors() ? renderFactorTableBlock(2) : ''}
-
-          <!-- Bloques, Repeticiones sincronizadas, Submuestras, Tiempos -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-cardBorder">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-borderSubtle">
             ${usesBlocks() ? `
               <div>
-                <label class="block text-sm font-bold text-slateDeep mb-1.5">Número de bloques</label>
+                <label class="block text-sm font-bold text-navy mb-1">Número de bloques</label>
                 <input type="number" min="1" max="50" value="${c.numBlocks}" oninput="updateConfig('numBlocks', this.value)"
-                  class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 font-semibold focus:outline-none focus:border-forest" />
+                  class="w-full px-3.5 py-2 rounded-lg border border-slate-300 font-bold focus:outline-none focus:border-forest" />
               </div>
             ` : ''}
 
             <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label class="block text-sm font-bold text-slateDeep">Repeticiones por tratamiento</label>
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-forestSoft text-forest border border-emerald-200">Sincronizado (M3)</span>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-sm font-bold text-navy">Repeticiones por tratamiento</label>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-forestSoft text-forest border border-emerald-200">Sincronizado</span>
               </div>
               <input type="number" min="1" max="50" value="${state.answers.M3_04}" oninput="updateRepsSynced(this.value, true)"
-                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 font-semibold focus:outline-none focus:border-forest" />
+                class="w-full px-3.5 py-2 rounded-lg border border-slate-300 font-bold focus:outline-none focus:border-forest" />
             </div>
 
             ${hasSubsamples() ? `
               <div>
-                <label class="block text-sm font-bold text-slateDeep mb-1.5">Submuestras por UE</label>
+                <label class="block text-sm font-bold text-navy mb-1">Submuestras por UE</label>
                 <input type="number" min="1" max="50" value="${c.numSubsamples}" oninput="updateConfig('numSubsamples', this.value)"
-                  class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 font-semibold focus:outline-none focus:border-forest" />
+                  class="w-full px-3.5 py-2 rounded-lg border border-slate-300 font-bold focus:outline-none focus:border-forest" />
               </div>
             ` : ''}
 
             ${hasRepeatedMeasures() ? `
               <div>
-                <label class="block text-sm font-bold text-slateDeep mb-1.5">Etiquetas de tiempo (separadas por coma)</label>
+                <label class="block text-sm font-bold text-navy mb-1">Etiquetas de tiempo (separadas por coma)</label>
                 <input type="text" value="${escapeHtml(c.timeLabels)}" oninput="updateConfig('timeLabels', this.value)" placeholder="15d, 30d, 45d, 60d"
-                  class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:border-forest" />
+                  class="w-full px-3.5 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-forest" />
               </div>
             ` : ''}
           </div>
 
           <!-- Variables de respuesta Y -->
-          <div class="pt-4 border-t border-cardBorder">
+          <div class="inspectable-block pt-4 border-t border-borderSubtle" data-inspect-key="M7_vars">
             <div class="flex items-center justify-between mb-3">
               <div>
-                <h3 class="text-base font-bold text-slateDeep">Variables de respuesta (Y)</h3>
+                <h3 class="text-base font-bold text-navy">Variables de respuesta (Y)</h3>
                 <p class="text-xs text-slate-500">Se sanitizan automáticamente para crear columnas limpias en Excel y R.</p>
               </div>
-              <button type="button" onclick="addVariableY()" class="px-3.5 py-1.5 rounded-md bg-forest text-white text-xs font-semibold hover:bg-emerald-900">
+              <button type="button" onclick="addVariableY()" class="px-3.5 py-1.5 rounded-lg bg-forest text-white text-xs font-bold hover:bg-forestMid">
                 + Agregar variable
               </button>
             </div>
@@ -1383,14 +2025,14 @@ ${postHocCode}
               ${c.variablesY.map((v, idx) => {
                 const clean = sanitizeForR(v.name) + (v.unit ? '_' + sanitizeForR(v.unit) : '');
                 return `
-                  <div class="grid grid-cols-12 gap-2.5 items-center bg-paper p-2.5 rounded-lg border border-cardBorder">
+                  <div class="grid grid-cols-12 gap-2 items-center bg-appBg p-2.5 rounded-xl border border-borderSubtle">
                     <div class="col-span-5">
                       <input type="text" value="${escapeHtml(v.name)}" oninput="updateVarY(${idx}, 'name', this.value)" placeholder="Nombre (ej. Altura)"
-                        class="w-full px-3 py-2 text-sm rounded border border-slate-300 bg-white font-medium" />
+                        class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white font-semibold" />
                     </div>
                     <div class="col-span-3">
                       <input type="text" value="${escapeHtml(v.unit)}" oninput="updateVarY(${idx}, 'unit', this.value)" placeholder="Unidad (cm)"
-                        class="w-full px-3 py-2 text-sm rounded border border-slate-300 bg-white" />
+                        class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white" />
                     </div>
                     <div class="col-span-3 font-mono text-xs text-slate-600 truncate" title="${clean}">→ ${clean}</div>
                     <div class="col-span-1 text-right">
@@ -1402,11 +2044,10 @@ ${postHocCode}
             </div>
           </div>
 
-          <!-- Contador en vivo -->
-          <div class="bg-forestSoft border border-emerald-200 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="bg-forestSoft border border-emerald-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <span class="text-sm font-bold text-slateDeep">Total de filas a generar en tu Excel (Tidy Data):</span>
-              <p class="text-xs text-slate-600">Se prellenarán todas las combinaciones de diseño con protección de estructura.</p>
+              <span class="text-sm font-bold text-navy">Total de filas a generar en Excel (${getExcelDownloadFilename()}):</span>
+              <p class="text-xs text-slate-600">Se prellenarán todas las combinaciones de diseño con protección de celdas.</p>
             </div>
             <div id="live-n-count" class="text-2xl font-serif font-bold text-forest shrink-0">N = ${totalRows} filas</div>
           </div>
@@ -1415,284 +2056,359 @@ ${postHocCode}
     }
 
     /* =========================================================================
-       PANTALLA DE RESULTADOS (2 PESTAÑAS PEGADAS ESTILO VENTANA DE NAVEGADOR)
+       PASO 8: DIAGNÓSTICO ESTADÍSTICO Y ENTREGABLES (FLUJO CONTINUO)
        ========================================================================= */
-    function renderResultsView(modInfo) {
-      const tab = state.activeResultTab;
+    function renderStep8Results() {
       const diag = computeDiagnosis();
       const allAlerts = getActiveAlerts();
       const { designCols, allCols, rows } = buildTidyDatasetStructure();
-      const previewRows = rows.slice(0, 8);
+      const previewRows = rows.slice(0, 6);
       const methText = generateMethodologyText();
+      const isFuture = state.methodologyTense === 'future';
 
-      let tabBody = '';
+      return `
+        <div class="space-y-7">
+          <!-- 1. TARJETAS DESTACADAS: DISEÑO Y MODELO -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="bg-white border-t-4 border-t-navy border border-borderSubtle rounded-2xl p-6 shadow-sm">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-navy">Diseño Experimental Sugerido</span>
+              <h3 class="font-serif text-2xl font-bold text-navy mt-2 leading-snug">${diag.design}</h3>
+              <div class="mt-4 pt-3 border-t border-borderSubtle space-y-1.5 text-sm text-slate-700">
+                <p><strong class="text-navy">Comparación Post-hoc:</strong> ${diag.postHoc}</p>
+                <p><strong class="text-navy">Nivel de significancia:</strong> α = ${state.answers.M6_02}</p>
+              </div>
+            </div>
 
-      if (tab === 'principal') {
-        tabBody = `
-          <div class="space-y-8">
-            <!-- 1. BLOQUE PRINCIPAL DESTACADO: DISEÑO Y MODELO -->
-            <section>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div class="bg-paper border-t-4 border-t-slateDeep border border-cardBorder rounded-xl p-6">
-                  <span class="text-xs font-bold uppercase tracking-wider text-slateDeep">Diseño Experimental Sugerido</span>
-                  <h3 class="font-serif text-2xl font-bold text-slateDeep mt-2 leading-snug">${diag.design}</h3>
-                  <div class="mt-4 pt-3 border-t border-cardBorder space-y-1.5 text-sm text-slate-700">
-                    <p><strong class="text-slateDeep">Comparación Post-hoc:</strong> ${diag.postHoc}</p>
-                    <p><strong class="text-slateDeep">Nivel de significancia:</strong> α = ${state.answers.M6_02}</p>
-                  </div>
-                </div>
+            <div class="bg-white border-t-4 border-t-forest border border-borderSubtle rounded-2xl p-6 shadow-sm">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-forest">Modelo Estadístico Sugerido (Plan A)</span>
+              <h3 class="font-serif text-xl font-bold text-ink mt-2 leading-snug">${diag.modelPlanA}</h3>
+              <div class="font-mono text-xs bg-appBg border border-borderSubtle rounded-lg px-3 py-2 mt-3 text-navy overflow-x-auto">${diag.formulaMath}</div>
+              <div class="mt-3 pt-3 border-t border-borderSubtle text-xs text-slate-700 leading-relaxed">
+                <strong class="text-navy">Plan B (Contingencia):</strong> ${diag.modelPlanB}
+              </div>
+            </div>
+          </div>
 
-                <div class="bg-paper border-t-4 border-t-forest border border-cardBorder rounded-xl p-6">
-                  <span class="text-xs font-bold uppercase tracking-wider text-forest">Modelo Estadístico Sugerido (Plan A)</span>
-                  <h3 class="font-serif text-xl font-bold text-ink mt-2 leading-snug">${diag.modelPlanA}</h3>
-                  <div class="font-mono text-xs bg-white border border-cardBorder rounded px-3 py-2 mt-3 text-slateDeep overflow-x-auto">${diag.formulaMath}</div>
-                  <div class="mt-3 pt-3 border-t border-cardBorder text-xs text-slate-700 leading-relaxed">
-                    <strong class="text-slateDeep">Plan B (Contingencia):</strong> ${diag.modelPlanB}
-                  </div>
-                </div>
+          <!-- Alertas pedagógicas -->
+          <div>
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">Alertas Metodológicas (${allAlerts.length})</h4>
+            ${allAlerts.length
+              ? `<div class="space-y-3">${allAlerts.map(renderAlertCard).join('')}</div>`
+              : `<div class="bg-forestSoft border border-emerald-200 text-forest rounded-xl p-4 text-sm font-semibold">No se detectaron banderas rojas críticas en la configuración actual de tu diseño.</div>`
+            }
+          </div>
+
+          <!-- 2. METODOLOGÍA PROPUESTA CON SELECTOR FUTURO / PASADO Y PDF -->
+          <section id="printable-methodology-card" class="bg-white border border-borderSubtle rounded-2xl p-6 shadow-sm space-y-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-borderSubtle no-print">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-forest">Redacción Científica</span>
+                <h3 class="font-serif text-2xl font-bold text-navy">Metodología propuesta</h3>
               </div>
 
-              <!-- Alertas pedagógicas activadas -->
-              <div class="mt-5">
-                <h4 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">Alertas Pedagógicas Detectadas (${allAlerts.length})</h4>
-                ${allAlerts.length
-                  ? `<div class="space-y-3">${allAlerts.map(renderAlertBox).join('')}</div>`
-                  : `<div class="bg-forestSoft border border-emerald-200 text-forest rounded-lg p-4 text-sm font-medium">No se detectaron alertas críticas en la configuración actual de tu diseño.</div>`
-                }
-              </div>
-            </section>
-
-            <hr class="border-cardBorder" />
-
-            <!-- 2. METODOLOGÍA PROPUESTA (CONTINUO) -->
-            <section>
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                <div>
-                  <span class="text-xs font-bold uppercase tracking-wider text-forest">Redacción Académica</span>
-                  <h3 class="font-serif text-2xl font-bold text-slateDeep">Metodología propuesta</h3>
-                </div>
-                <button type="button" onclick="copyTextToClipboard(document.getElementById('methodology-text').innerText, 'Metodología copiada al portapapeles')"
-                  class="px-4 py-2 rounded-lg bg-slateDeep text-white text-sm font-semibold hover:bg-slate-800 shrink-0">
-                  Copiar metodología
-                </button>
-              </div>
-
-              <div id="methodology-text" class="whitespace-pre-line font-serif text-[16.5px] leading-relaxed text-ink bg-paper p-6 rounded-xl border border-cardBorder">${methText}</div>
-
-              <!-- Tabla resumen de tratamientos capturados en Módulo 7 -->
-              <div class="mt-5">
-                <h4 class="text-sm font-bold text-slateDeep mb-2">Tabla resumen de ${escapeHtml(state.config.factor1Name || 'Tratamientos')} (para anexar a tu tesis)</h4>
-                <div class="overflow-x-auto border border-cardBorder rounded-lg">
-                  <table class="w-full text-sm text-left border-collapse">
-                    <thead>
-                      <tr class="bg-slateDeep text-white text-xs uppercase">
-                        <th class="px-3.5 py-2 w-14 text-center">No.</th>
-                        <th class="px-3.5 py-2 w-36">Nivel / Código</th>
-                        <th class="px-3.5 py-2">Descripción detallada</th>
-                      </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-200 bg-white">
-                      ${state.config.factor1Levels.map((lv, idx) => `
-                        <tr>
-                          <td class="px-3.5 py-2 text-center font-semibold text-slate-500">${idx + 1}</td>
-                          <td class="px-3.5 py-2 font-mono font-bold text-slateDeep">${escapeHtml(lv.code || `T${idx}`)}</td>
-                          <td class="px-3.5 py-2 text-slate-700">${escapeHtml(lv.desc || '—')}</td>
-                        </tr>
-                      `).join('')}
-                    </tbody>
-                  </table>
+              <!-- Interruptor Tiempo Futuro vs Pasado -->
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex rounded-xl bg-appBg p-1 border border-borderSubtle">
+                  <button type="button" onclick="setMethodologyTense('future')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${isFuture ? 'bg-navy text-white shadow-sm' : 'text-slate-600 hover:text-navy'}">
+                    Tiempo Futuro (Anteproyecto)
+                  </button>
+                  <button type="button" onclick="setMethodologyTense('past')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${!isFuture ? 'bg-navy text-white shadow-sm' : 'text-slate-600 hover:text-navy'}">
+                    Tiempo Pasado (Ya realizada)
+                  </button>
                 </div>
               </div>
-            </section>
+            </div>
 
-            <hr class="border-cardBorder" />
+            <div id="methodology-text" class="whitespace-pre-line font-serif text-[16.5px] leading-relaxed text-ink bg-appBg/70 p-6 rounded-xl border border-borderSubtle">${methText}</div>
 
-            <!-- 3. PLANTILLA EXCEL PROTEGIDA (.XLSX) (CONTINUO) -->
-            <section>
-              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
-                <div>
-                  <span class="text-xs font-bold uppercase tracking-wider text-forest">Base de Datos Tidy Data</span>
-                  <h3 class="font-serif text-2xl font-bold text-slateDeep">Plantilla Excel Protegida (.xlsx)</h3>
-                  <p class="text-sm text-slate-600 mt-0.5"><strong>${rows.length} filas</strong> prellenadas · 3 hojas: <strong>Datos</strong> (protegida), <strong>Diccionario</strong> e <strong>Instrucciones</strong>.</p>
-                </div>
-                <button type="button" onclick="downloadProtectedExcel()"
-                  class="px-5 py-3 rounded-lg bg-forest text-white text-sm font-bold hover:bg-emerald-900 shrink-0 shadow-sm">
-                  Descargar Plantilla Excel (.xlsx)
-                </button>
-              </div>
-
-              <div class="bg-amberBg border border-amber-300 rounded-lg p-4 text-sm text-amberText mb-4">
-                <strong>Advertencia de captura:</strong> No copies y pegues columnas a ciegas desde tu libreta de campo sin verificar fila por fila el orden de bloques y tratamientos. La hoja <strong>Datos</strong> está protegida para evitar pegar valores fuera de las celdas amarillas.
-              </div>
-
-              <div class="overflow-x-auto border border-cardBorder rounded-lg">
+            <!-- Tabla resumen de tratamientos -->
+            <div>
+              <h4 class="text-sm font-bold text-navy mb-2">Descripción de ${escapeHtml(state.config.factor1Name || 'Tratamientos')} evaluados</h4>
+              <div class="overflow-x-auto border border-borderSubtle rounded-xl">
                 <table class="w-full text-sm text-left border-collapse">
                   <thead>
-                    <tr class="bg-slateDeep text-white">
-                      ${allCols.map(c => `<th class="px-3.5 py-2.5 font-mono text-xs font-semibold whitespace-nowrap border-r border-slate-700 last:border-r-0">${c.key}</th>`).join('')}
+                    <tr class="bg-navy text-white text-xs uppercase">
+                      <th class="px-3.5 py-2 w-14 text-center">No.</th>
+                      <th class="px-3.5 py-2 w-36">Nivel / Código</th>
+                      <th class="px-3.5 py-2">Descripción detallada</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-slate-200">
-                    ${previewRows.map(r => `
+                  <tbody class="divide-y divide-slate-200 bg-white">
+                    ${state.config.factor1Levels.map((lv, idx) => `
                       <tr>
-                        ${allCols.map((c, idx) => {
-                          const isDesign = idx < designCols.length;
-                          return `<td class="px-3.5 py-2 whitespace-nowrap border-r border-slate-200 last:border-r-0 ${isDesign ? 'bg-slate-50 text-slate-700 font-semibold' : 'bg-yellow-50/80 text-slate-400 italic'}">${isDesign ? r[c.key] : '(capturar)'}</td>`;
-                        }).join('')}
+                        <td class="px-3.5 py-2 text-center font-bold text-slate-500">${idx + 1}</td>
+                        <td class="px-3.5 py-2 font-mono font-bold text-navy">${escapeHtml(lv.code || `T${idx}`)}</td>
+                        <td class="px-3.5 py-2 text-slate-700">${escapeHtml(lv.desc || '—')}</td>
                       </tr>
                     `).join('')}
                   </tbody>
                 </table>
               </div>
-              <p class="text-xs text-slate-500 mt-2">Vista previa de las primeras ${previewRows.length} de ${rows.length} filas generadas.</p>
-            </section>
-          </div>
-        `;
-      } else {
-        // PESTAÑA 2: ENVÍO Y ESPACIO DEL ASESOR
-        const waFullUrl = `${ADVISOR_CONTACT.whatsappUrl}?text=${encodeURIComponent('Hola Dr. Rutver, le envío mi plantilla Excel de tesis generada en RStat.')}`;
-
-        const advisorPanel = !state.advisorUnlocked
-          ? `
-            <div class="bg-paper border border-cardBorder rounded-xl p-6 mt-7">
-              <div class="flex items-start gap-3.5">
-                <div class="w-10 h-10 rounded-lg bg-white border border-cardBorder text-slateDeep flex items-center justify-center shrink-0">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                  </svg>
-                </div>
-                <div>
-                  <h4 class="font-serif text-lg font-bold text-slateDeep">Espacio reservado del asesor</h4>
-                  <p class="text-sm text-slate-500">Acceso protegido mediante clave de autorización.</p>
-                </div>
-              </div>
-              <form onsubmit="unlockAdvisor(event)" class="mt-4 flex flex-col sm:flex-row gap-2.5 max-w-sm">
-                <input id="advisor-pin-input" type="password" placeholder="Ingresa el PIN de acceso" maxlength="12"
-                  class="flex-1 px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white font-mono text-sm focus:outline-none focus:border-forest" />
-                <button type="submit" class="px-5 py-2.5 rounded-lg bg-slateDeep text-white text-sm font-semibold hover:bg-slate-800 shrink-0">
-                  Acceder
-                </button>
-              </form>
-            </div>
-          `
-          : `
-            <div class="bg-paper border border-cardBorder rounded-xl p-6 mt-7">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-cardBorder">
-                <div>
-                  <span class="text-xs font-bold uppercase tracking-wider text-forest">Sesión de Asesor Activa</span>
-                  <h4 class="font-serif text-xl font-bold text-slateDeep">Herramientas del Asesor</h4>
-                </div>
-                <button type="button" onclick="lockAdvisor()" class="text-xs font-semibold text-slate-500 hover:text-brickRed underline self-start sm:self-auto">
-                  Bloquear espacio
-                </button>
-              </div>
-
-              <div class="mt-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <span class="text-sm font-bold text-slateDeep">Script personalizado en R (.R)</span>
-                  <div class="flex gap-2">
-                    <button type="button" onclick="copyTextToClipboard(document.getElementById('r-code-block').innerText, 'Script R copiado')"
-                      class="px-3.5 py-1.5 rounded-md border border-slate-300 bg-white text-slateDeep text-xs font-semibold hover:bg-slate-50">
-                      Copiar Script
-                    </button>
-                    <button type="button" onclick="downloadRScript()"
-                      class="px-3.5 py-1.5 rounded-md bg-slateDeep text-white text-xs font-semibold hover:bg-slate-800">
-                      Descargar .R
-                    </button>
-                  </div>
-                </div>
-                <pre id="r-code-block" class="bg-slate-900 text-slate-100 font-mono text-xs sm:text-[13px] p-5 rounded-lg overflow-x-auto leading-relaxed">${escapeHtml(generateRScript())}</pre>
-              </div>
-            </div>
-          `;
-
-        tabBody = `
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-forest">Envío de Base de Datos y Contacto</span>
-            <h3 class="font-serif text-2xl font-bold text-slateDeep mt-1">${ADVISOR_CONTACT.name}</h3>
-            <p class="text-sm font-semibold text-slate-600">${ADVISOR_CONTACT.degree}</p>
-
-            <p class="text-sm text-slate-700 mt-4 leading-relaxed bg-paper border border-cardBorder rounded-lg p-4">
-              ${ADVISOR_CONTACT.instructions}
-            </p>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
-              <div class="border border-cardBorder rounded-lg p-4 bg-white flex items-center justify-between gap-3">
-                <div>
-                  <span class="text-xs text-slate-500 block">Correo electrónico</span>
-                  <span class="text-sm font-bold text-slateDeep break-all">${ADVISOR_CONTACT.email}</span>
-                </div>
-                <a href="mailto:${ADVISOR_CONTACT.email}?subject=Base%20de%20datos%20RStat"
-                  class="px-3.5 py-2 rounded-md bg-slateDeep text-white text-xs font-semibold hover:bg-slate-800 shrink-0">
-                  Enviar correo
-                </a>
-              </div>
-
-              <div class="border border-cardBorder rounded-lg p-4 bg-white flex items-center justify-between gap-3">
-                <div>
-                  <span class="text-xs text-slate-500 block">WhatsApp</span>
-                  <span class="text-sm font-bold text-slateDeep">${ADVISOR_CONTACT.whatsappDisplay}</span>
-                </div>
-                <a href="${waFullUrl}" target="_blank" rel="noopener noreferrer"
-                  class="px-3.5 py-2 rounded-md bg-forest text-white text-xs font-semibold hover:bg-emerald-900 shrink-0">
-                  Abrir WhatsApp
-                </a>
-              </div>
             </div>
 
-            ${advisorPanel}
-          </div>
-        `;
-      }
+            <!-- Botones Copiar e Imprimir PDF -->
+            <div class="flex flex-wrap items-center justify-end gap-3 pt-2 no-print">
+              <button type="button" onclick="window.print()"
+                class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-navy text-xs sm:text-sm font-bold hover:bg-slate-50">
+                Imprimir / Guardar PDF
+              </button>
+              <button type="button" onclick="copyTextToClipboard(document.getElementById('methodology-text').innerText, 'Metodología copiada al portapapeles')"
+                class="px-4 py-2 rounded-xl bg-navy text-white text-xs sm:text-sm font-bold hover:bg-navyLight">
+                Copiar metodología
+              </button>
+            </div>
+          </section>
 
-      return `
-        <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-forest mb-1">Diagnóstico Finalizado</p>
-            <h2 class="font-serif text-3xl font-bold text-slateDeep tracking-tight">${modInfo.title}</h2>
-          </div>
-          <button type="button" onclick="goToStep(7)" class="text-sm font-semibold text-slateDeep hover:text-forest hover:underline self-start sm:self-auto">
-            ← Editar tratamientos o variables
-          </button>
-        </div>
+          <!-- 3. PLANTILLA EXCEL PROTEGIDA (.XLSX) -->
+          <section class="bg-white border border-borderSubtle rounded-2xl p-6 shadow-sm space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-forest">Base de Datos Tidy Data</span>
+                <h3 class="font-serif text-2xl font-bold text-navy">Plantilla Excel Blindada (${getExcelDownloadFilename()})</h3>
+                <p class="text-sm text-slate-600 mt-0.5"><strong>${rows.length} filas</strong> prellenadas · 3 pestañas: <strong>Datos</strong> (protegida), <strong>Diccionario</strong> e <strong>Instrucciones</strong>.</p>
+              </div>
+              <button type="button" onclick="downloadProtectedExcel()"
+                class="px-5 py-3 rounded-xl bg-forest text-white text-sm font-bold hover:bg-forestMid shrink-0 shadow-sm">
+                Descargar Plantilla Excel (.xlsx)
+              </button>
+            </div>
 
-        <!-- Barra de pestañas pegadas estilo ventana de navegador -->
-        <div class="flex items-end border-b border-cardBorder pl-1">
-          <button type="button" onclick="setResultTab('principal')"
-            class="window-tab px-5 py-3 rounded-t-xl border text-sm font-bold ${tab === 'principal' ? 'active' : 'inactive'}">
-            Diagnóstico, Metodología y Plantilla
-          </button>
-          <button type="button" onclick="setResultTab('asesor')"
-            class="window-tab px-5 py-3 rounded-t-xl border border-l-0 text-sm font-bold ${tab === 'asesor' ? 'active' : 'inactive'}">
-            Envío y Espacio del Asesor
-          </button>
-        </div>
+            <div class="bg-amberSoft border border-amber-300 rounded-xl p-4 text-xs sm:text-sm text-amberWarm">
+              <strong>Regla de captura:</strong> Escribe únicamente valores numéricos con punto decimal dentro de las celdas <strong>amarillas</strong>. Si el dato se perdió, deja la celda <strong>vacía</strong>. Las columnas grises y el área exterior están protegidas contra escritura o pegado fuera de rango.
+            </div>
 
-        <!-- Cuerpo de la ventana conectado a la pestaña activa -->
-        <div class="bg-white border border-t-0 border-cardBorder rounded-b-xl rounded-tr-xl p-6 sm:p-8 shadow-[0_2px_6px_rgba(15,41,66,0.04)]">
-          ${tabBody}
+            <div class="overflow-x-auto border border-borderSubtle rounded-xl">
+              <table class="w-full text-sm text-left border-collapse">
+                <thead>
+                  <tr class="bg-navy text-white">
+                    ${allCols.map(c => `<th class="px-3.5 py-2.5 font-mono text-xs font-bold whitespace-nowrap border-r border-slate-700 last:border-r-0">${c.key}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  ${previewRows.map(r => `
+                    <tr>
+                      ${allCols.map((c, idx) => {
+                        const isDesign = idx < designCols.length;
+                        return `<td class="px-3.5 py-2 whitespace-nowrap border-r border-slate-200 last:border-r-0 ${isDesign ? 'bg-slate-50 text-slate-700 font-bold' : 'bg-yellow-50/80 text-slate-400 italic'}">${isDesign ? r[c.key] : '(capturar)'}</td>`;
+                      }).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+            <p class="text-xs text-slate-500">Vista previa de las primeras ${previewRows.length} de ${rows.length} filas. Cuando termines de capturar tus datos en Excel, avanza al <strong>Paso 9</strong> para validarlo y enviarlo al asesor.</p>
+          </section>
         </div>
       `;
     }
 
     /* =========================================================================
-       MANEJADORES DE EVENTOS
+       PASO 9: VERIFICADOR DE EXCEL, ENVÍO AL ASESOR Y ESPACIO RESERVADO (PIN)
+       ========================================================================= */
+    function renderStep9AdvisorAndSend() {
+      const diag = computeDiagnosis();
+      const audit = state.excelAuditResult;
+
+      const summaryBody = `Hola Dr. Rutver Aranda Arguello,\n\nLe envío mi plantilla Excel de tesis generada y validada en RStat:\n• Tesista: ${state.student.name || 'No especificado'}\n• Tesis: ${state.student.thesisTitle || 'No especificado'}\n• Diseño: ${diag.design}\n• Modelo sugerido: ${diag.modelPlanA}\n• Archivo: ${audit ? audit.fileName : getExcelDownloadFilename()}\n\n(Adjunto el archivo Excel en este mensaje).`;
+
+      const waUrl = `${ADVISOR_CONTACT.whatsappUrl}?text=${encodeURIComponent(summaryBody)}`;
+      const mailUrl = `mailto:${ADVISOR_CONTACT.email}?subject=${encodeURIComponent(`Base de datos RStat - ${state.student.name || 'Tesista'}`)}&body=${encodeURIComponent(summaryBody)}`;
+
+      let auditHtml = '';
+      if (audit) {
+        if (audit.valid) {
+          auditHtml = `
+            <div class="mt-4 bg-forestSoft border border-emerald-300 rounded-xl p-4 text-sm text-forest space-y-1">
+              <div class="font-bold text-base flex items-center gap-2">
+                <span>✓ Base de datos válida y lista para enviar</span>
+              </div>
+              <p>Archivo revisado: <strong>${escapeHtml(audit.fileName)}</strong> · Filas de datos: <strong>${audit.totalRows}</strong> · Valores numéricos capturados: <strong>${audit.capturedCount}</strong> · Celdas vacías (NA): <strong>${audit.missingCount}</strong>.</p>
+            </div>
+          `;
+        } else {
+          auditHtml = `
+            <div class="mt-4 bg-brickSoft border border-red-300 rounded-xl p-4 text-sm text-brickRed space-y-2">
+              <div class="font-bold text-base">Se encontraron observaciones en ${escapeHtml(audit.fileName)}</div>
+              <ul class="list-disc pl-5 space-y-1 text-xs">
+                ${audit.textErrors.slice(0, 6).map(err => `<li>${escapeHtml(err)}</li>`).join('')}
+                ${audit.capturedCount === 0 && audit.textErrors.length === 0 ? '<li>No se detectaron datos capturados en las columnas amarillas todavía.</li>' : ''}
+              </ul>
+            </div>
+          `;
+        }
+      }
+
+      // Panel del Asesor (Bloqueado vs Desbloqueado con PIN 19863571)
+      let advisorSectionHtml = '';
+      if (!state.advisorUnlocked) {
+        advisorSectionHtml = `
+          <div class="bg-white border border-borderSubtle rounded-2xl p-6 shadow-sm">
+            <div class="flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-navy text-white flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+              </div>
+              <div class="space-y-1.5">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Acceso Restringido</span>
+                <h3 class="font-serif text-xl font-bold text-navy">Espacio Reservado del Asesor de Investigación</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                  Al ingresar el <strong>PIN de autorización</strong>, se desbloquean las herramientas internas del asesor:
+                </p>
+                <ul class="text-xs text-slate-600 space-y-1 pl-4 list-disc">
+                  <li><strong>Generador de Script completo en R / RStudio:</strong> código listo con carga del Excel, ajuste del modelo estadístico exacto, pruebas de supuestos en residuos, comparaciones post-hoc con letras de significancia, gráficos publicables en <code class="font-mono bg-slate-100 px-1 rounded">ggplot2</code> y exportación de tablas a Excel.</li>
+                  <li><strong>Script de Auditoría Rápida de Excel en R:</strong> rutina de control de calidad para verificar tipos de variables, conteo de <code class="font-mono bg-slate-100 px-1 rounded">NA</code> y balanceo de tratamientos en 5 segundos.</li>
+                </ul>
+              </div>
+            </div>
+
+            <form onsubmit="unlockAdvisor(event)" class="mt-5 flex flex-col sm:flex-row gap-2.5 max-w-sm">
+              <input id="advisor-pin-input" type="password" placeholder="Ingresa el PIN del asesor" maxlength="16"
+                class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 bg-appBg font-mono text-sm focus:outline-none focus:border-navy" />
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy text-white text-sm font-bold hover:bg-navyLight shrink-0">
+                Desbloquear
+              </button>
+            </form>
+          </div>
+        `;
+      } else {
+        const isAnalysisTab = state.activeAdvisorScriptTab === 'analysis';
+        const codeText = isAnalysisTab ? generateRAnalysisScript() : generateRAuditScript();
+        const fileNameR = isAnalysisTab
+          ? `Script_Analisis_${sanitizeFileName(state.student.name)}.R`
+          : `Script_Auditoria_${sanitizeFileName(state.student.name)}.R`;
+
+        advisorSectionHtml = `
+          <div class="bg-white border-2 border-navy rounded-2xl p-6 shadow-md space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-borderSubtle">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-forest">Modo Asesor Desbloqueado</span>
+                <h3 class="font-serif text-2xl font-bold text-navy">Herramientas de Análisis en R / RStudio</h3>
+              </div>
+              <button type="button" onclick="lockAdvisor()" class="text-xs font-bold text-slate-500 hover:text-brickRed underline self-start sm:self-auto">
+                Bloquear espacio
+              </button>
+            </div>
+
+            <!-- Selector entre los 2 scripts -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="inline-flex rounded-xl bg-appBg p-1 border border-borderSubtle">
+                <button type="button" onclick="setAdvisorScriptTab('analysis')"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${isAnalysisTab ? 'bg-navy text-white' : 'text-slate-600 hover:text-navy'}">
+                  1. Script Análisis + Gráficos ggplot2
+                </button>
+                <button type="button" onclick="setAdvisorScriptTab('audit')"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${!isAnalysisTab ? 'bg-navy text-white' : 'text-slate-600 hover:text-navy'}">
+                  2. Script Auditoría Rápida Excel
+                </button>
+              </div>
+
+              <div class="flex gap-2">
+                <button type="button" onclick="copyTextToClipboard(document.getElementById('advisor-r-code').innerText, 'Código R copiado')"
+                  class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-navy text-xs font-bold hover:bg-slate-50">
+                  Copiar código
+                </button>
+                <button type="button" onclick="downloadTextFile(document.getElementById('advisor-r-code').innerText, '${fileNameR}')"
+                  class="px-3.5 py-2 rounded-lg bg-forest text-white text-xs font-bold hover:bg-forestMid">
+                  Descargar .R
+                </button>
+              </div>
+            </div>
+
+            <pre id="advisor-r-code" class="bg-slate-900 text-slate-100 font-mono text-xs sm:text-[13px] p-5 rounded-xl overflow-x-auto leading-relaxed">${escapeHtml(codeText)}</pre>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-7">
+          <!-- SECCIÓN A: VERIFICADOR Y ENVÍO DE EXCEL LLENADO -->
+          <section class="bg-white border border-borderSubtle rounded-2xl p-6 shadow-sm space-y-5">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-forest">Paso Final del Tesista</span>
+              <h3 class="font-serif text-2xl font-bold text-navy mt-1">1. Verifica y envía tu plantilla Excel capturada</h3>
+              <p class="text-sm text-slate-600 mt-1">Sube aquí tu archivo <strong>.xlsx</strong> con los datos ya capturados para comprobar que no tenga errores de formato antes de enviarlo al asesor.</p>
+            </div>
+
+            <!-- Zona de carga de archivo -->
+            <label for="excel-upload-input"
+              class="block border-2 border-dashed border-slate-300 hover:border-forest bg-appBg/60 hover:bg-forestSoft/40 rounded-2xl p-6 text-center cursor-pointer transition-colors">
+              <div class="w-11 h-11 rounded-full bg-white border border-borderSubtle text-forest flex items-center justify-center mx-auto mb-2.5 shadow-sm">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                </svg>
+              </div>
+              <span class="text-sm font-bold text-navy block">Haz clic aquí para subir tu plantilla Excel (.xlsx)</span>
+              <span class="text-xs text-slate-500 block mt-1">RStat auditará automáticamente las columnas numéricas y los datos faltantes</span>
+              <input id="excel-upload-input" type="file" accept=".xlsx" class="hidden" onchange="handleExcelAuditUpload(this.files[0])" />
+            </label>
+
+            ${auditHtml}
+
+            <!-- Datos de contacto y botones directos de envío -->
+            <div class="pt-4 border-t border-borderSubtle">
+              <div class="mb-3">
+                <h4 class="text-base font-bold text-navy">2. Enviar archivo al asesor estadístico</h4>
+                <p class="text-xs text-slate-600"><strong>${ADVISOR_CONTACT.name}</strong> · ${ADVISOR_CONTACT.degree}</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
+                  class="p-4 rounded-xl bg-forest text-white hover:bg-forestMid transition-colors flex items-center justify-between gap-3 shadow-sm">
+                  <div>
+                    <span class="text-xs text-emerald-200 font-semibold block">Enviar por WhatsApp</span>
+                    <span class="text-base font-extrabold">${ADVISOR_CONTACT.whatsappDisplay}</span>
+                  </div>
+                  <span class="px-3 py-1.5 rounded-lg bg-white/15 text-xs font-bold shrink-0">Abrir chat →</span>
+                </a>
+
+                <a href="${mailUrl}"
+                  class="p-4 rounded-xl bg-navy text-white hover:bg-navyLight transition-colors flex items-center justify-between gap-3 shadow-sm">
+                  <div class="min-w-0">
+                    <span class="text-xs text-slate-300 font-semibold block">Enviar por Correo</span>
+                    <span class="text-sm font-extrabold truncate block">${ADVISOR_CONTACT.email}</span>
+                  </div>
+                  <span class="px-3 py-1.5 rounded-lg bg-white/15 text-xs font-bold shrink-0">Redactar →</span>
+                </a>
+              </div>
+              <p class="text-[11.5px] text-slate-500 mt-2.5">
+                * Al abrir WhatsApp o tu correo se cargará automáticamente el resumen de tu diseño experimental; recuerda adjuntar el archivo <strong>.xlsx</strong> validado.
+              </p>
+            </div>
+          </section>
+
+          <!-- SECCIÓN B: ESPACIO RESERVADO DEL ASESOR -->
+          ${advisorSectionHtml}
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       CONTROLADORES DE EVENTOS
        ========================================================================= */
     window.selectOption = function(id, value) {
       state.answers[id] = value;
-      renderCurrentView();
+      renderWorkspace();
     };
 
-    window.updateRepsSynced = function(val, fromMod7 = false) {
+    window.updateStudent = function(field, val) {
+      state.student[field] = val;
+      renderNavigationAndSummary();
+    };
+
+    window.updateRepsSynced = function(val, fromStep7 = false) {
       let n = parseInt(val, 10);
       if (isNaN(n) || n < 1) n = 1;
       if (n > 50) n = 50;
       state.answers.M3_04 = n;
-      if (fromMod7) {
+      renderNavigationAndSummary();
+      if (fromStep7) {
         const nEl = document.getElementById('live-n-count');
         if (nEl) nEl.textContent = `N = ${calculateTotalRows()} filas`;
       } else {
-        renderCurrentView();
+        renderWorkspace();
         const inp = document.getElementById('input-m3-04');
         if (inp) inp.focus();
       }
@@ -1716,7 +2432,7 @@ ${postHocCode}
       } else if (n < current.length) {
         state.config[levelsKey] = current.slice(0, n);
       }
-      renderCurrentView();
+      renderWorkspace();
     };
 
     window.updateFactorLevel = function(factorNum, idx, field, val) {
@@ -1726,33 +2442,21 @@ ${postHocCode}
       }
     };
 
-    window.goToStep = function(step) {
-      if (step < 1 || step > 8) return;
-      state.currentStep = step;
-      closeMobileMenu();
-      renderCurrentView();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
-    window.setResultTab = function(tabId) {
-      state.activeResultTab = tabId;
-      renderCurrentView();
-    };
-
     window.updateConfig = function(key, val) {
       state.config[key] = val;
+      renderNavigationAndSummary();
       const nEl = document.getElementById('live-n-count');
       if (nEl) nEl.textContent = `N = ${calculateTotalRows()} filas`;
     };
 
     window.addVariableY = function() {
       state.config.variablesY.push({ name: 'Nueva variable', unit: '' });
-      renderCurrentView();
+      renderWorkspace();
     };
 
     window.removeVarY = function(idx) {
       state.config.variablesY.splice(idx, 1);
-      renderCurrentView();
+      renderWorkspace();
     };
 
     window.updateVarY = function(idx, field, val) {
@@ -1769,13 +2473,27 @@ ${postHocCode}
       }
     };
 
+    window.setMethodologyTense = function(tense) {
+      state.methodologyTense = tense;
+      renderWorkspace();
+    };
+
+    window.goToStep = function(step) {
+      if (step < 1 || step > 9) return;
+      state.currentStep = step;
+      closeMobileMenu();
+      renderWorkspace();
+      const ws = document.getElementById('main-workspace');
+      if (ws) ws.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
     window.unlockAdvisor = function(e) {
       e.preventDefault();
       const input = document.getElementById('advisor-pin-input');
       if (input && input.value.trim() === ADVISOR_PIN) {
         state.advisorUnlocked = true;
-        showToast('Acceso de asesor concedido.', 'success');
-        renderCurrentView();
+        showToast('Espacio del asesor desbloqueado.', 'success');
+        renderWorkspace();
       } else {
         showToast('PIN incorrecto.', 'error');
       }
@@ -1783,12 +2501,17 @@ ${postHocCode}
 
     window.lockAdvisor = function() {
       state.advisorUnlocked = false;
-      renderCurrentView();
+      renderWorkspace();
       showToast('Espacio del asesor bloqueado.', 'info');
     };
 
+    window.setAdvisorScriptTab = function(tabName) {
+      state.activeAdvisorScriptTab = tabName;
+      renderWorkspace();
+    };
+
     // Menú móvil y reinicio
-    const sidebar = document.getElementById('sidebar');
+    const sidebar = document.getElementById('left-sidebar');
     const overlay = document.getElementById('mobile-overlay');
     function openMobileMenu() {
       sidebar.classList.remove('-translate-x-full');
@@ -1802,13 +2525,14 @@ ${postHocCode}
     overlay.addEventListener('click', closeMobileMenu);
     document.getElementById('btn-reset-all').addEventListener('click', () => {
       state = defaultState();
+      toggleInspectorMode(false);
       closeMobileMenu();
-      renderCurrentView();
-      showToast('Cuestionario reiniciado.', 'info');
+      renderWorkspace();
+      showToast('Diagnóstico reiniciado.', 'info');
     });
 
     // Inicialización
-    renderCurrentView();
+    renderWorkspace();
   </script>
 </body>
 </html>
