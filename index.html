@@ -156,7 +156,7 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="font-serif font-bold text-xl text-navy leading-none tracking-tight">RStat</span>
-            <span class="hidden sm:inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-forestSoft text-forest border border-emerald-200">SaaS Académico</span>
+            <span class="hidden sm:inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-forestSoft text-forest border border-emerald-200">ANÁLISIS ESTADÍSTICO ASISTIDO</span>
           </div>
           <p class="hidden md:block text-xs text-slate-500 mt-0.5 leading-none">Asesor Interactivo de Diseño Experimental y Análisis Estadístico</p>
         </div>
@@ -282,8 +282,8 @@
         q42Zeros: false
       },
       student: {
-        name: '',
-        thesisTitle: '',
+        name: 'Rutver Aranda Arguello',
+        thesisTitle: 'Feromona Sexual de Gymnandrosoma aurantianum de poblaciones de Guatemala',
         institution: ''
       },
       answers: {
@@ -898,6 +898,70 @@
       return `RStat_${sanitizeFileName(state.student.name)}.xlsx`;
     }
 
+    function getQuestionnaireSummaryRows() {
+      const a = state.answers;
+      const placeMap = {
+        laboratorio: 'Laboratorio o cámara controlada',
+        invernadero: 'Invernadero o casa sombra',
+        campo: 'Campo abierto / parcela / finca'
+      };
+      const approachMap = {
+        experimental: 'Experimental (tratamientos asignados al azar)',
+        cuasi: 'Cuasi-experimental (grupos ya formados sin azar)',
+        observacional: 'Observacional (sin intervención ni tratamientos)'
+      };
+      const factorsMap = {
+        '0': 'No compara grupos (solo describir o correlacionar)',
+        '1': isObservational() ? '1 grupo / factor natural' : '1 factor (Tratamiento)',
+        '2': isObservational() ? '2 grupos / factores naturales combinados' : '2 factores combinados (Factorial A × B)'
+      };
+      const xtypeMap = {
+        categorica: 'Categorías, nombres o tipos distintos',
+        cuantitativa: 'Cantidades o dosis numéricas en orden'
+      };
+      const blocksMap = {
+        dca: 'Sitio homogéneo (DCA)',
+        dbca: `1 fuente de variación (DBCA · ${state.config.numBlocks} bloques)`,
+        dcl: `2 fuentes perpendiculares (Cuadrado Latino · ${state.config.numBlocks} bloques)`
+      };
+      const unitMap = {
+        coinciden: 'Coinciden en la misma unidad (UE = UO)',
+        submuestreo: `Submuestreo (${state.config.numSubsamples} submuestras por unidad)`
+      };
+      const repTimeMap = {
+        no: 'No, solo una medición final',
+        dos: 'Sí, 2 veces (antes y después · Datos pareados)',
+        tres_mas: `Sí, 3 o más veces (${state.config.timeLabels})`
+      };
+      const intervalMap = {
+        iguales: 'Intervalos iguales (AR1)',
+        irregulares: 'Intervalos irregulares (corCAR1 + offset)'
+      };
+      const ytypeMap = {
+        continua: 'Medida continua (regla, báscula, equipo, cronómetro)',
+        conteo: 'Conteo de individuos o eventos enteros',
+        proporcion: 'Porcentaje o fracción respecto a un total',
+        binaria: 'Binaria (Sí/No, Vivo/Muerto)',
+        ordinal: 'Ordinal (escala de niveles)'
+      };
+      const zerosMap = { no: 'No', si: 'Sí, muchos ceros', nose: 'No lo sé' };
+
+      return [
+        ['Paso 1.1', '¿Dónde se desarrolla tu investigación?', placeMap[a.q11_place] || a.q11_place],
+        ['Paso 1.2', 'Enfoque del estudio', approachMap[a.q12_approach] || a.q12_approach],
+        ['Paso 2.1', isObservational() ? 'Grupos naturales a comparar' : 'Factores (tratamientos)', factorsMap[a.q21_factors] || a.q21_factors],
+        ['Paso 2.2', 'Clase de tratamientos / estímulos', (!comparesGroups() || isObservational()) ? 'No aplica' : (xtypeMap[a.q22_xtype] || a.q22_xtype)],
+        ['Paso 3.1', 'Condiciones del sitio y bloques', isBlocksSectionApplicable() ? `${blocksMap[a.q31_blocks]}${state.overrides.q31Blocks ? ' (Habilitada manualmente)' : ''}` : 'No aplica (deshabilitada)'],
+        ['Paso 3.2', isObservational() ? 'Unidad de Observación / Individuo' : 'Unidad Experimental vs. Observación', unitMap[a.q32_unit] || a.q32_unit],
+        ['Paso 3.3', 'Repeticiones verdaderas (r)', `${a.q33_reps} por ${isObservational() ? 'grupo' : 'tratamiento'}`],
+        ['Paso 3.4', 'Mediciones repetidas en el tiempo', repTimeMap[a.q34_repeated] || a.q34_repeated],
+        ['Paso 3.5', 'Intervalos entre mediciones', isThreePlusRepeated() ? `${intervalMap[a.q35_intervals]}${state.overrides.q35Time ? ' (Habilitada manualmente)' : ''}` : 'No aplica (deshabilitada)'],
+        ['Paso 4.1', 'Tipo de dato principal (Y)', ytypeMap[a.q41_ytype] || a.q41_ytype],
+        ['Paso 4.2', 'Exceso de ceros esperado', isZerosApplicable() ? `${zerosMap[a.q42_zeros]}${state.overrides.q42Zeros ? ' (Habilitada manualmente)' : ''}` : 'No aplica (deshabilitada)'],
+        ['Paso 4.3', 'Notas adicionales del investigador', (a.q4_notes || '').trim() || '(Sin notas adicionales)']
+      ];
+    }
+
     async function downloadProtectedExcel() {
       try {
         if (typeof ExcelJS === 'undefined') {
@@ -905,33 +969,71 @@
           return;
         }
 
-        const { designCols, allCols, rows } = buildTidyDatasetStructure();
+        const { designCols, yCols, allCols, rows } = buildTidyDatasetStructure();
         const diag = computeDiagnosis();
+        const alerts = getActiveAlerts();
+        const authorBanner = `RStat · Análisis Estadístico Asistido | Programado por: ${ADVISOR_CONTACT.name} - ${ADVISOR_CONTACT.degree}`;
+        const todayStr = new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
+
         const wb = new ExcelJS.Workbook();
         wb.creator = `RStat · ${ADVISOR_CONTACT.name}`;
         wb.created = new Date();
 
-        // HOJA 1: DATOS
-        const ws = wb.addWorksheet('Datos', { views: [{ state: 'frozen', ySplit: 1 }] });
-        ws.columns = allCols.map(col => ({
-          header: col.key,
-          key: col.key,
-          width: Math.max(17, col.key.length + 5)
-        }));
+        // =====================================================================
+        // HOJA 1: DATOS (Banner fila 1, Nota fila 2, Encabezados fila 3, Datos fila 4+, Abreviaturas a la derecha)
+        // =====================================================================
+        const ws = wb.addWorksheet('Datos', { views: [{ state: 'frozen', ySplit: 3 }] });
+        const totalDataCols = allCols.length;
+        const designCount = designCols.length;
+        const abbrStartCol = totalDataCols + 3; // 2 columnas en blanco a la derecha
 
-        const headerRow = ws.getRow(1);
-        headerRow.height = 26;
-        headerRow.eachCell(cell => {
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F2942' } };
+        // Configurar anchos de columnas de datos + 2 separadoras + 2 de abreviaturas
+        for (let i = 1; i <= totalDataCols; i++) {
+          ws.getColumn(i).width = Math.max(16, allCols[i - 1].key.length + 5);
+        }
+        ws.getColumn(totalDataCols + 1).width = 4;
+        ws.getColumn(totalDataCols + 2).width = 4;
+        ws.getColumn(abbrStartCol).width = 24;
+        ws.getColumn(abbrStartCol + 1).width = 46;
+
+        // Fila 1: Banner institucional de autor
+        ws.mergeCells(1, 1, 1, Math.max(totalDataCols, 5));
+        const r1Cell = ws.getCell(1, 1);
+        r1Cell.value = authorBanner;
+        r1Cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F2942' } };
+        r1Cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+        r1Cell.alignment = { vertical: 'middle', horizontal: 'left' };
+        r1Cell.protection = { locked: true };
+        ws.getRow(1).height = 26;
+
+        // Fila 2: Nota de captura
+        ws.mergeCells(2, 1, 2, Math.max(totalDataCols, 5));
+        const r2Cell = ws.getCell(2, 1);
+        r2Cell.value = 'Capture únicamente valores numéricos con punto decimal en las celdas amarillas. Si falta un dato, deje la celda vacía (no escriba 0 ni texto).';
+        r2Cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+        r2Cell.font = { name: 'Calibri', size: 10, italic: true, bold: true, color: { argb: 'FF92400E' } };
+        r2Cell.alignment = { vertical: 'middle', horizontal: 'left' };
+        r2Cell.protection = { locked: true };
+        ws.getRow(2).height = 22;
+
+        // Fila 3: Encabezados limpios para R
+        const headerRow = ws.getRow(3);
+        headerRow.height = 25;
+        allCols.forEach((col, idx) => {
+          const cell = headerRow.getCell(idx + 1);
+          cell.value = col.key;
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: idx < designCount ? 'FF1E3A5F' : 'FF1B5E4B' } };
           cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
           cell.alignment = { vertical: 'middle', horizontal: 'center' };
           cell.protection = { locked: true };
         });
 
-        const designCount = designCols.length;
-        rows.forEach(r => {
-          const addedRow = ws.addRow(r);
-          addedRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+        // Filas 4+: Producto cartesiano prellenado
+        rows.forEach((r, rowIdx) => {
+          const excelRow = ws.getRow(4 + rowIdx);
+          allCols.forEach((col, colIdx) => {
+            const cell = excelRow.getCell(colIdx + 1);
+            cell.value = colIdx < designCount ? r[col.key] : null;
             cell.font = { name: 'Calibri', size: 11, color: { argb: 'FF1E293B' } };
             cell.border = {
               top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
@@ -939,7 +1041,7 @@
               left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
               right: { style: 'thin', color: { argb: 'FFE2E8F0' } }
             };
-            if (colNumber <= designCount) {
+            if (colIdx < designCount) {
               cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
               cell.alignment = { vertical: 'middle', horizontal: 'center' };
               cell.protection = { locked: true };
@@ -961,6 +1063,60 @@
           });
         });
 
+        // Cuadro lateral: ABREVIATURAS Y CÓDIGOS (bloqueado, 2 columnas a la derecha)
+        ws.mergeCells(3, abbrStartCol, 3, abbrStartCol + 1);
+        const abbrTitle = ws.getCell(3, abbrStartCol);
+        abbrTitle.value = 'ABREVIATURAS Y CÓDIGOS';
+        abbrTitle.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F2942' } };
+        abbrTitle.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+        abbrTitle.alignment = { vertical: 'middle', horizontal: 'center' };
+        abbrTitle.protection = { locked: true };
+
+        const abbrItems = [
+          ['id_obs', 'Identificador único de cada fila / observación'],
+          ['UE / UO', 'Unidad Experimental / Unidad de Observación'],
+          ['NA (celda vacía)', 'Dato faltante o perdido (NUNCA escribir 0 ni texto)']
+        ];
+        designCols.filter(c => c.key !== 'id_obs').forEach(c => {
+          abbrItems.push([c.key, `${c.label} (${c.unit})`]);
+        });
+        if (comparesGroups()) {
+          state.config.factor1Levels.forEach((lv, i) => {
+            abbrItems.push([lv.code || `N${i + 1}`, lv.desc || `Nivel ${i + 1} de ${state.config.factor1Name}`]);
+          });
+          if (hasTwoFactors()) {
+            state.config.factor2Levels.forEach((lv, i) => {
+              abbrItems.push([lv.code || `B${i + 1}`, lv.desc || `Nivel ${i + 1} de ${state.config.factor2Name}`]);
+            });
+          }
+        }
+        yCols.forEach(y => {
+          abbrItems.push([y.key, `${y.label} · Unidad: ${y.unit} (Variable Y)`]);
+        });
+
+        abbrItems.forEach((item, idx) => {
+          const rNum = 4 + idx;
+          const cKey = ws.getCell(rNum, abbrStartCol);
+          const cDesc = ws.getCell(rNum, abbrStartCol + 1);
+          cKey.value = item[0];
+          cDesc.value = item[1];
+          cKey.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0F2942' } };
+          cDesc.font = { name: 'Calibri', size: 10, color: { argb: 'FF334155' } };
+          cKey.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+          cDesc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
+          cDesc.alignment = { wrapText: true, vertical: 'middle' };
+          cKey.alignment = { vertical: 'middle' };
+          [cKey, cDesc].forEach(c => {
+            c.protection = { locked: true };
+            c.border = {
+              top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+              bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+              left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+              right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+            };
+          });
+        });
+
         await ws.protect('rstat2026', {
           selectLockedCells: true,
           selectUnlockedCells: true,
@@ -971,78 +1127,232 @@
           deleteColumns: false
         });
 
-        // HOJA 2: DICCIONARIO
-        const wsDict = wb.addWorksheet('Diccionario');
-        wsDict.columns = [
-          { header: 'Columna en R', key: 'c1', width: 24 },
-          { header: 'Nombre Original', key: 'c2', width: 28 },
-          { header: 'Unidad / Tipo', key: 'c3', width: 18 },
-          { header: 'Rol / Regla de Captura', key: 'c4', width: 44 }
+        // =====================================================================
+        // HOJA 2: DESCRIPCIÓN DEL EXPERIMENTO
+        // =====================================================================
+        const wsDesc = wb.addWorksheet('Descripción del Experimento');
+        wsDesc.columns = [
+          { width: 22 },
+          { width: 34 },
+          { width: 26 },
+          { width: 48 }
         ];
-        const dHeader = wsDict.getRow(1);
-        dHeader.height = 24;
-        dHeader.eachCell(cell => {
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1B5E4B' } };
-          cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
-          cell.alignment = { vertical: 'middle', horizontal: 'center' };
+
+        wsDesc.mergeCells('A1:D1');
+        const dBanner = wsDesc.getCell('A1');
+        dBanner.value = authorBanner;
+        dBanner.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F2942' } };
+        dBanner.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+        dBanner.alignment = { vertical: 'middle', horizontal: 'left' };
+        wsDesc.getRow(1).height = 26;
+
+        wsDesc.addRow([]);
+        const fichaRows = [
+          ['Tesista:', state.student.name || '(No especificado)', 'Fecha:', todayStr],
+          ['Institución:', state.student.institution || '(No especificada)', 'Total de filas:', `${rows.length} observaciones`],
+          ['Título tentativo:', state.student.thesisTitle || '(No especificado)', '', '']
+        ];
+        fichaRows.forEach((fr, idx) => {
+          const r = wsDesc.addRow(fr);
+          if (idx === 2) wsDesc.mergeCells(r.number, 2, r.number, 4);
+          r.getCell(1).font = { bold: true, color: { argb: 'FF0F2942' } };
+          r.getCell(3).font = { bold: true, color: { argb: 'FF0F2942' } };
+          r.eachCell(c => {
+            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+            c.alignment = { wrapText: true, vertical: 'middle' };
+          });
         });
 
-        allCols.forEach(c => wsDict.addRow({ c1: c.key, c2: c.label, c3: c.unit, c4: c.role }));
+        // Tabla 1: Informe de Respuestas del Cuestionario
+        wsDesc.addRow([]);
+        const t1Title = wsDesc.addRow(['TABLA 1 · INFORME DE RESPUESTAS DEL CUESTIONARIO']);
+        wsDesc.mergeCells(t1Title.number, 1, t1Title.number, 4);
+        t1Title.getCell(1).font = { size: 12, bold: true, color: { argb: 'FF1B5E4B' } };
+
+        const t1Head = wsDesc.addRow(['Paso', 'Pregunta del Cuestionario', 'Respuesta Seleccionada', '']);
+        wsDesc.mergeCells(t1Head.number, 3, t1Head.number, 4);
+        t1Head.height = 22;
+        t1Head.eachCell(c => {
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F2942' } };
+          c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+          c.alignment = { vertical: 'middle', horizontal: 'center' };
+        });
+
+        getQuestionnaireSummaryRows().forEach(qr => {
+          const r = wsDesc.addRow([qr[0], qr[1], qr[2], '']);
+          wsDesc.mergeCells(r.number, 3, r.number, 4);
+          r.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+          r.getCell(2).font = { bold: true, color: { argb: 'FF1E293B' } };
+          r.getCell(3).alignment = { wrapText: true, vertical: 'middle' };
+          r.eachCell(c => {
+            c.border = { top: { style: 'thin', color: { argb: 'FFE2E8F0' } }, bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } }, left: { style: 'thin', color: { argb: 'FFE2E8F0' } }, right: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
+          });
+        });
+
+        // Tabla 2: Descripción de Factores / Tratamientos
+        wsDesc.addRow([]);
+        const t2Title = wsDesc.addRow([`TABLA 2 · DESCRIPCIÓN DE ${isObservational() ? 'GRUPOS NATURALES' : 'FACTORES / TRATAMIENTOS'}`]);
+        wsDesc.mergeCells(t2Title.number, 1, t2Title.number, 4);
+        t2Title.getCell(1).font = { size: 12, bold: true, color: { argb: 'FF1B5E4B' } };
+
+        const t2Head = wsDesc.addRow(['Factor / Grupo', 'No.', 'Código / Nivel', 'Descripción detallada (para tesis / artículo)']);
+        t2Head.height = 22;
+        t2Head.eachCell(c => {
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1B5E4B' } };
+          c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+          c.alignment = { vertical: 'middle', horizontal: 'center' };
+        });
 
         if (comparesGroups()) {
-          wsDict.addRow([]);
-          const secTitle = wsDict.addRow(['DESCRIPCIÓN DE FACTORES / GRUPOS']);
-          secTitle.font = { name: 'Calibri', size: 12, bold: true, color: { argb: 'FF0F2942' } };
-
-          const tHeader = wsDict.addRow(['Factor / Grupo', 'No.', 'Nivel / Código', 'Descripción detallada']);
-          tHeader.height = 22;
-          tHeader.eachCell(cell => {
-            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F2942' } };
-            cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
-            cell.alignment = { vertical: 'middle', horizontal: 'center' };
-          });
-
           state.config.factor1Levels.forEach((lv, idx) => {
-            wsDict.addRow([state.config.factor1Name || 'Grupo', idx + 1, lv.code || `N${idx + 1}`, lv.desc || '(Sin descripción)']);
+            const r = wsDesc.addRow([state.config.factor1Name || 'Factor 1', idx + 1, lv.code || `N${idx + 1}`, lv.desc || '(Sin descripción)']);
+            r.getCell(2).alignment = { horizontal: 'center' };
+            r.getCell(3).alignment = { horizontal: 'center' };
+            r.getCell(4).alignment = { wrapText: true };
           });
           if (hasTwoFactors()) {
             state.config.factor2Levels.forEach((lv, idx) => {
-              wsDict.addRow([state.config.factor2Name || 'Factor_B', idx + 1, lv.code || `B${idx + 1}`, lv.desc || '(Sin descripción)']);
+              const r = wsDesc.addRow([state.config.factor2Name || 'Factor 2', idx + 1, lv.code || `B${idx + 1}`, lv.desc || '(Sin descripción)']);
+              r.getCell(2).alignment = { horizontal: 'center' };
+              r.getCell(3).alignment = { horizontal: 'center' };
+              r.getCell(4).alignment = { wrapText: true };
             });
           }
+        } else {
+          const r = wsDesc.addRow(['No aplica', '—', '—', 'Estudio descriptivo / correlacional sin grupos de comparación.']);
+          r.getCell(4).alignment = { wrapText: true };
         }
 
-        // HOJA 3: INSTRUCCIONES
-        const wsInst = wb.addWorksheet('Instrucciones');
-        wsInst.columns = [{ header: 'Ficha de Proyecto e Instrucciones de Captura · RStat', key: 'txt', width: 96 }];
-        const iHeader = wsInst.getRow(1);
-        iHeader.height = 26;
-        iHeader.eachCell(cell => {
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F2942' } };
-          cell.font = { name: 'Calibri', size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
-          cell.alignment = { vertical: 'middle', horizontal: 'left' };
+        // Tabla 3: Variables de Respuesta (Y)
+        wsDesc.addRow([]);
+        const t3Title = wsDesc.addRow(['TABLA 3 · VARIABLES DE RESPUESTA (Y) A MEDIR']);
+        wsDesc.mergeCells(t3Title.number, 1, t3Title.number, 4);
+        t3Title.getCell(1).font = { size: 12, bold: true, color: { argb: 'FF1B5E4B' } };
+
+        const t3Head = wsDesc.addRow(['Columna en Datos (R)', 'Nombre Original', 'Unidad', 'Naturaleza del Dato']);
+        t3Head.height = 22;
+        t3Head.eachCell(c => {
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F2942' } };
+          c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+          c.alignment = { vertical: 'middle', horizontal: 'center' };
         });
 
-        const lines = [
-          `Herramienta estadística programada por: ${ADVISOR_CONTACT.name} - ${ADVISOR_CONTACT.degree}`,
-          '',
-          'PORTADA DEL PROYECTO:',
-          `• Tesista: ${state.student.name || '(No especificado)'}`,
-          `• Institución: ${state.student.institution || '(No especificada)'}`,
-          `• Título tentativo: ${state.student.thesisTitle || '(No especificado)'}`,
-          `• Diseño: ${diag.design}`,
-          `• Modelo sugerido: ${diag.modelPlanA}`,
-          '',
-          'REGLAS OBLIGATORIAS DE CAPTURA:',
-          '1. Captura ÚNICAMENTE dentro de las celdas AMARILLAS de la hoja "Datos".',
-          '2. Las columnas grises (Diseño) y el área exterior están protegidas.',
-          '3. Escribe únicamente números con punto decimal (ej. 14.5, nunca "14.5 mm" ni coma decimal).',
-          '4. Dato faltante ≠ Cero: si un dato se perdió, deja la celda VACÍA. Nunca escribas 0, "-", "NA" ni "ND".',
-          `5. Al terminar, valida tu Excel en el Paso 6 de RStat y envíalo a ${ADVISOR_CONTACT.email} o por WhatsApp al ${ADVISOR_CONTACT.whatsappDisplay}.`
-        ];
-        lines.forEach(line => {
-          const row = wsInst.addRow({ txt: line });
-          row.font = { name: 'Calibri', size: 11, color: { argb: 'FF1E293B' } };
+        yCols.forEach(y => {
+          const r = wsDesc.addRow([y.key, y.label, y.unit, state.answers.q41_ytype.toUpperCase()]);
+          r.getCell(1).font = { name: 'Consolas', size: 10, bold: true, color: { argb: 'FF0F2942' } };
+          r.getCell(3).alignment = { horizontal: 'center' };
+          r.getCell(4).alignment = { horizontal: 'center' };
+        });
+
+        await wsDesc.protect('rstat2026', { selectLockedCells: true, selectUnlockedCells: true });
+
+        // =====================================================================
+        // HOJA 3: METODOLOGÍA ESTADÍSTICA
+        // =====================================================================
+        const wsMeth = wb.addWorksheet('Metodología estadística');
+        wsMeth.columns = [{ width: 30 }, { width: 84 }];
+
+        wsMeth.mergeCells('A1:B1');
+        const mBanner = wsMeth.getCell('A1');
+        mBanner.value = authorBanner;
+        mBanner.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F2942' } };
+        mBanner.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+        mBanner.alignment = { vertical: 'middle', horizontal: 'left' };
+        wsMeth.getRow(1).height = 26;
+
+        wsMeth.addRow([]);
+        const addMethSection = (title) => {
+          const r = wsMeth.addRow([title]);
+          wsMeth.mergeCells(r.number, 1, r.number, 2);
+          r.height = 24;
+          r.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1B5E4B' } };
+          r.getCell(1).font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+          r.getCell(1).alignment = { vertical: 'middle', horizontal: 'left' };
+        };
+        const addMethKV = (k, v) => {
+          const r = wsMeth.addRow([k, v]);
+          r.getCell(1).font = { bold: true, color: { argb: 'FF0F2942' } };
+          r.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+          r.getCell(1).alignment = { vertical: 'top', wrapText: true };
+          r.getCell(2).alignment = { vertical: 'top', wrapText: true };
+          r.eachCell(c => {
+            c.border = { top: { style: 'thin', color: { argb: 'FFE2E8F0' } }, bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } }, left: { style: 'thin', color: { argb: 'FFE2E8F0' } }, right: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
+          });
+        };
+
+        addMethSection('1. FICHA DEL PROYECTO Y DIAGNÓSTICO ESTADÍSTICO');
+        addMethKV('Tesista / Institución', `${state.student.name || 'No especificado'} · ${state.student.institution || 'No especificada'}`);
+        addMethKV('Título tentativo', state.student.thesisTitle || 'No especificado');
+        addMethKV('Diseño / Tipo de Estudio', diag.design);
+        addMethKV('Modelo Estadístico (Plan A)', diag.modelPlanA);
+        addMethKV('Fórmula Matemática', diag.formulaMath);
+        addMethKV('Plan B (Contingencia)', diag.modelPlanB);
+        addMethKV('Pruebas Posteriores / α', `${diag.postHoc} · Nivel de significancia α = 0.05`);
+
+        wsMeth.addRow([]);
+        addMethSection('2. ALERTAS PEDAGÓGICAS Y RECOMENDACIONES');
+        if (alerts.length) {
+          alerts.forEach(al => addMethKV(al.title, al.text));
+        } else {
+          addMethKV('Estado', 'No se detectaron banderas rojas críticas en la configuración actual.');
+        }
+        if (state.aiAnalysisResult && state.aiAnalysisResult.text) {
+          addMethKV(`Análisis IA de Notas (${state.aiAnalysisResult.source})`, state.aiAnalysisResult.text);
+        }
+
+        wsMeth.addRow([]);
+        addMethSection(`3. METODOLOGÍA PROPUESTA (${state.methodologyTense === 'future' ? 'TIEMPO FUTURO · ANTEPROYECTO' : 'TIEMPO PASADO · TESIS / ARTÍCULO'})`);
+        const methParagraphRow = wsMeth.addRow([generateMethodologyText()]);
+        wsMeth.mergeCells(methParagraphRow.number, 1, methParagraphRow.number, 2);
+        methParagraphRow.getCell(1).alignment = { wrapText: true, vertical: 'top' };
+        methParagraphRow.getCell(1).font = { name: 'Calibri', size: 11, color: { argb: 'FF1E293B' } };
+        methParagraphRow.height = 175;
+
+        wsMeth.addRow([]);
+        addMethSection('4. CONTACTO DEL ASESOR E INSTRUCCIONES DE ENVÍO');
+        addMethKV('Asesor Estadístico', `Dr. ${ADVISOR_CONTACT.name} - ${ADVISOR_CONTACT.degree}`);
+        addMethKV('Correo electrónico', ADVISOR_CONTACT.email);
+        addMethKV('WhatsApp', ADVISOR_CONTACT.whatsappDisplay);
+        addMethKV('Instrucciones', 'Capture sus datos en las celdas amarillas de la hoja "Datos", valide su archivo en el Paso 6 de RStat y envíe este mismo archivo Excel al asesor.');
+
+        await wsMeth.protect('rstat2026', { selectLockedCells: true, selectUnlockedCells: true });
+
+        // =====================================================================
+        // HOJA 4: SCRIPT (PROTEGIDA CON CONTRASEÑA DEL ASESOR: 19863571)
+        // =====================================================================
+        const wsScript = wb.addWorksheet('Script');
+        wsScript.columns = [{ width: 115 }];
+
+        const sBanner = wsScript.getCell('A1');
+        sBanner.value = authorBanner;
+        sBanner.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F2942' } };
+        sBanner.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+        sBanner.alignment = { vertical: 'middle', horizontal: 'left' };
+        wsScript.getRow(1).height = 26;
+
+        const sWarn = wsScript.getCell('A2');
+        sWarn.value = 'HOJA PROTEGIDA CON CONTRASEÑA (SOLO ASESOR). Para seleccionar o copiar el código, desproteja la hoja en Revisar → Desproteger hoja con el PIN del asesor.';
+        sWarn.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEE2E2' } };
+        sWarn.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF991B1B' } };
+        sWarn.alignment = { vertical: 'middle', horizontal: 'left' };
+        wsScript.getRow(2).height = 24;
+
+        const fullScriptText = `${generateRAnalysisScript()}\n\n# ==============================================================================\n# SCRIPT 2 · AUDITORÍA RÁPIDA DE EXCEL\n# ==============================================================================\n${generateRAuditScript()}`;
+        fullScriptText.split('\n').forEach((line, idx) => {
+          const cell = wsScript.getCell(4 + idx, 1);
+          cell.value = line;
+          cell.font = { name: 'Consolas', size: 10, color: { argb: 'FF0F172A' } };
+          cell.protection = { locked: true };
+        });
+
+        await wsScript.protect(ADVISOR_PIN, {
+          selectLockedCells: false,
+          selectUnlockedCells: false,
+          formatCells: false,
+          insertRows: false,
+          insertColumns: false,
+          deleteRows: false,
+          deleteColumns: false
         });
 
         const buffer = await wb.xlsx.writeBuffer();
@@ -1056,7 +1366,7 @@
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
 
-        showToast(`Plantilla ${getExcelDownloadFilename()} descargada.`, 'success');
+        showToast(`Plantilla de 4 hojas (${getExcelDownloadFilename()}) descargada.`, 'success');
       } catch (err) {
         console.error(err);
         showToast('Error al generar el archivo Excel.', 'error');
@@ -1094,24 +1404,27 @@
 
         const { designCols, allCols, rows: expectedRows } = buildTidyDatasetStructure();
         const designCount = designCols.length;
-        const headerRow = ws.getRow(1);
+        const totalDataCols = allCols.length;
+
+        // Encabezados en Fila 3, datos desde Fila 4 (ignorando cuadro lateral de abreviaturas)
+        const headerRow = ws.getRow(3);
         const fileHeaders = [];
-        headerRow.eachCell((cell, colNumber) => {
-          fileHeaders[colNumber - 1] = String(cell.value || '').trim();
-        });
+        for (let c = 1; c <= totalDataCols; c++) {
+          fileHeaders[c - 1] = String(headerRow.getCell(c).value || '').trim();
+        }
 
         const textErrors = [];
         let missingCount = 0;
         let capturedCount = 0;
-        const dataRowCount = Math.max(0, ws.rowCount - 1);
+        let dataRowCount = 0;
 
-        if (dataRowCount !== expectedRows.length) {
-          textErrors.push(`El número de filas (${dataRowCount}) difiere del esperado (${expectedRows.length}).`);
-        }
-
-        for (let r = 2; r <= ws.rowCount; r++) {
+        for (let r = 4; r <= ws.rowCount; r++) {
           const row = ws.getRow(r);
-          for (let c = designCount + 1; c <= Math.max(allCols.length, fileHeaders.length); c++) {
+          const idVal = row.getCell(1).value;
+          if (idVal === null || idVal === undefined || idVal === '') continue;
+          dataRowCount++;
+
+          for (let c = designCount + 1; c <= totalDataCols; c++) {
             const val = row.getCell(c).value;
             const colName = fileHeaders[c - 1] || `Columna ${c}`;
             if (val === null || val === undefined || val === '') {
@@ -1127,6 +1440,10 @@
               }
             }
           }
+        }
+
+        if (dataRowCount !== expectedRows.length) {
+          textErrors.push(`El número de filas de datos (${dataRowCount}) difiere del esperado (${expectedRows.length}).`);
         }
 
         state.excelAuditResult = {
@@ -1147,12 +1464,13 @@
     }
 
     /* =========================================================================
-       GENERADOR DE SCRIPTS DE R (AUTO-INSTALACIÓN + file.choose())
+       GENERADOR DE SCRIPTS DE R (AUTO-INSTALACIÓN + file.choose() + skip = 2)
        ========================================================================= */
     function generateRAnalysisScript() {
       const a = state.answers;
       const diag = computeDiagnosis();
-      const { yCols } = buildTidyDatasetStructure();
+      const { yCols, allCols } = buildTidyDatasetStructure();
+      const nCols = allCols.length;
       const f1 = sanitizeForR(state.config.factor1Name || (isObservational() ? 'grupo' : 'tratamiento'));
       const f2 = sanitizeForR(state.config.factor2Name || 'factor_b');
       const yMain = yCols[0] ? yCols[0].key : 'variable_y';
@@ -1345,8 +1663,9 @@ for (pkg in paquetes_necesarios) {
 
 # 2. SELECCIÓN INTERACTIVA DEL ARCHIVO EXCEL (NO ASUME CARPETA RAÍZ)
 cat("Selecciona tu archivo Excel de RStat (.xlsx) en la ventana emergente...\\n")
-ruta_archivo <- file.choose()
-datos <- readxl::read_excel(ruta_archivo, sheet = "Datos")
+archivo_excel <- file.choose()
+datos <- readxl::read_excel(archivo_excel, sheet = "Datos", skip = 2) |>
+  dplyr::select(1:${nCols})
 
 # Convertir factores a categóricos
 datos <- datos %>%
@@ -1361,6 +1680,8 @@ ${plotBlock}
     }
 
     function generateRAuditScript() {
+      const { allCols } = buildTidyDatasetStructure();
+      const nCols = allCols.length;
       const f1 = sanitizeForR(state.config.factor1Name || (isObservational() ? 'grupo' : 'tratamiento'));
       return `# ==============================================================================
 # RStat · SCRIPT DE AUDITORÍA RÁPIDA DE EXCEL (RSTUDIO)
@@ -1375,8 +1696,9 @@ for (pkg in paquetes_necesarios) {
 }
 
 cat("Selecciona tu archivo Excel de RStat (.xlsx) para auditar...\\n")
-ruta_archivo <- file.choose()
-datos <- readxl::read_excel(ruta_archivo, sheet = "Datos")
+archivo_excel <- file.choose()
+datos <- readxl::read_excel(archivo_excel, sheet = "Datos", skip = 2) |>
+  dplyr::select(1:${nCols})
 
 # 1. Estructura y tipos de columnas
 glimpse(datos)
@@ -1613,7 +1935,7 @@ print(summary(datos))
                 <div>
                   <label class="block text-sm font-bold text-slate-700 mb-1.5">Institución</label>
                   <input type="text" value="${escapeHtml(state.student.institution)}" oninput="updateStudent('institution', this.value)"
-                    placeholder="Ej. UNACH / ECOSUR"
+                    placeholder="Ej. ECOSUR / UNACH / Facultad de Ciencias Agrícolas"
                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-forest" />
                 </div>
               </div>
@@ -2172,7 +2494,7 @@ print(summary(datos))
                 <div>
                   <span class="text-xs font-extrabold uppercase tracking-wider text-forest">Base de Datos Tidy Data</span>
                   <h3 class="font-serif text-2xl font-bold text-navy">Plantilla Excel Protegida (${getExcelDownloadFilename()})</h3>
-                  <p class="text-sm text-slate-600 mt-0.5"><strong>${rows.length} filas</strong> prellenadas · 3 hojas: <strong>Datos</strong>, <strong>Diccionario</strong> e <strong>Instrucciones</strong>.</p>
+                  <p class="text-sm text-slate-600 mt-0.5"><strong>${rows.length} filas</strong> prellenadas · 4 hojas: <strong>Datos</strong> (con abreviaturas), <strong>Descripción del Experimento</strong>, <strong>Metodología estadística</strong> y <strong>Script</strong> (protegido con PIN).</p>
                 </div>
                 <button type="button" onclick="downloadProtectedExcel()"
                   class="px-5 py-3 rounded-xl bg-forest text-white text-sm font-bold hover:bg-forestMid shrink-0 shadow-sm">
