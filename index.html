@@ -22,7 +22,7 @@
             mono: ['"JetBrains Mono"', 'monospace'],
           },
           colors: {
-            appBg: '#F8FAFC',
+            appBg: '#F7F8F6',
             surface: '#FFFFFF',
             borderSubtle: '#E2E8F0',
             ink: '#1E293B',
@@ -41,19 +41,18 @@
     };
   </script>
 
-  <!-- ExcelJS CDN para generación y auditoría de archivos .xlsx -->
+  <!-- ExcelJS CDN para generación y auditoría local de archivos .xlsx -->
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 
   <style>
     body {
-      background-color: #F8FAFC;
+      background-color: #F7F8F6;
       color: #1E293B;
       font-size: 16px;
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Fondo sutil con patrón geométrico/botánico muy tenue */
     .academic-watermark {
       background-image:
         radial-gradient(circle at 12% 18%, rgba(27, 94, 75, 0.035) 0%, transparent 38%),
@@ -62,7 +61,6 @@
       background-size: 100% 100%, 100% 100%, 28px 28px;
     }
 
-    /* Tarjetas interactivas de opción */
     .option-tile {
       transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
     }
@@ -77,7 +75,6 @@
       box-shadow: 0 0 0 1.5px #1B5E4B, 0 6px 16px rgba(27, 94, 75, 0.09);
     }
 
-    /* Sección no aplicable (tenue y bloqueada hasta que el alumno habilite) */
     .disabled-section {
       opacity: 0.52;
       pointer-events: none;
@@ -85,7 +82,6 @@
       user-select: none;
     }
 
-    /* Estilos de impresión limpios para exportar Metodología a PDF */
     @media print {
       body {
         background: #FFFFFF !important;
@@ -122,10 +118,10 @@
 </head>
 <body class="h-screen overflow-hidden flex flex-col">
 
-  <!-- Contenedor de notificaciones Toast (reemplaza alert/confirm) -->
+  <!-- Toast de notificaciones (reemplaza alert/confirm) -->
   <div id="toast-container" class="fixed bottom-20 right-5 z-50 flex flex-col gap-2 max-w-sm no-print"></div>
 
-  <!-- Modal de confirmación personalizado (reemplaza window.confirm) -->
+  <!-- Modal de confirmación personalizado -->
   <div id="custom-modal-backdrop" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4 no-print">
     <div class="bg-white border border-borderSubtle rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-start gap-3">
@@ -146,9 +142,7 @@
     </div>
   </div>
 
-  <!-- =========================================================================
-       BARRA SUPERIOR DE PROGRESO Y NAVEGACIÓN
-       ========================================================================= -->
+  <!-- BARRA SUPERIOR -->
   <header id="top-header" class="h-16 bg-white border-b border-borderSubtle px-4 lg:px-7 flex items-center justify-between gap-4 shrink-0 z-30">
     <div class="flex items-center gap-3 min-w-0">
       <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-xl border border-borderSubtle text-navy hover:bg-slate-50" aria-label="Abrir menú">
@@ -162,14 +156,13 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="font-serif font-bold text-xl text-navy leading-none tracking-tight">RStat</span>
-            <span class="hidden sm:inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-forestSoft text-forest border border-emerald-200">Guía Interactiva</span>
+            <span class="hidden sm:inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-forestSoft text-forest border border-emerald-200">SaaS Académico</span>
           </div>
           <p class="hidden md:block text-xs text-slate-500 mt-0.5 leading-none">Asesor Interactivo de Diseño Experimental y Análisis Estadístico</p>
         </div>
       </div>
     </div>
 
-    <!-- Indicador de progreso -->
     <div class="flex items-center gap-3">
       <div class="hidden sm:flex flex-col items-end">
         <span id="topbar-step-name" class="text-xs font-bold text-navy">Paso 1 de 6</span>
@@ -181,25 +174,19 @@
     </div>
   </header>
 
-  <!-- Overlay móvil -->
   <div id="mobile-overlay" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
 
-  <!-- =========================================================================
-       CONTENEDOR PRINCIPAL: SIDEBAR IZQUIERDO + ÁREA DE TRABAJO ESPACIOSA
-       ========================================================================= -->
+  <!-- CONTENEDOR PRINCIPAL -->
   <div class="flex-1 flex min-h-0 overflow-hidden">
 
-    <!-- BARRA LATERAL DE 6 PASOS -->
+    <!-- SIDEBAR IZQUIERDO -->
     <aside id="left-sidebar" class="fixed lg:static top-16 lg:top-0 bottom-0 left-0 z-40 w-72 bg-white border-r border-borderSubtle flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
       <div class="px-5 pt-5 pb-2">
         <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Ruta del Diagnóstico</span>
       </div>
 
-      <nav id="sidebar-nav" class="flex-1 overflow-y-auto px-3 py-2 space-y-1.5">
-        <!-- Renderizado por JS -->
-      </nav>
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto px-3 py-2 space-y-1.5"></nav>
 
-      <!-- Firma del autor y reinicio -->
       <div class="p-4 border-t border-borderSubtle bg-slate-50/80 space-y-3">
         <div class="text-xs leading-relaxed text-slate-600">
           <span class="font-bold text-navy block">Herramienta estadística programada por:</span>
@@ -211,14 +198,11 @@
       </div>
     </aside>
 
-    <!-- ÁREA DE TRABAJO CENTRAL + BARRA INFERIOR -->
+    <!-- ÁREA DE TRABAJO CENTRAL -->
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden academic-watermark">
       <main id="main-scroll" class="flex-1 overflow-y-auto px-4 sm:px-8 lg:px-12 py-8 lg:py-10">
-        <div id="workspace-content" class="max-w-4xl mx-auto pb-8">
-          <!-- Renderizado dinámico del paso activo -->
-        </div>
+        <div id="workspace-content" class="max-w-4xl mx-auto pb-8"></div>
 
-        <!-- Pie de página institucional -->
         <footer class="max-w-4xl mx-auto pt-6 pb-4 border-t border-borderSubtle text-xs sm:text-sm text-slate-500 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <strong class="text-navy">RStat</strong> · Herramienta estadística programada por: <strong class="text-slate-700">Rutver Aranda Arguello</strong> - Doctor en Ciencias en Ecología y Desarrollo Sustentable.
@@ -227,7 +211,7 @@
         </footer>
       </main>
 
-      <!-- Barra inferior fija de navegación -->
+      <!-- BARRA INFERIOR DE NAVEGACIÓN -->
       <div id="bottom-nav-bar" class="h-16 bg-white border-t border-borderSubtle px-4 sm:px-8 flex items-center justify-between gap-4 shrink-0 z-20">
         <button id="btn-prev" type="button" onclick="goToStep(state.currentStep - 1)"
           class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-50 transition-colors flex items-center gap-2">
@@ -252,7 +236,7 @@
 
   <script>
     /* =========================================================================
-       CONFIGURACIÓN GENERAL, CONTACTO DEL ASESOR Y PASOS
+       CONFIGURACIÓN DEL ASESOR Y DEFINICIÓN DE PASOS
        ========================================================================= */
     const ADVISOR_PIN = '19863571';
 
@@ -265,16 +249,16 @@
     };
 
     const STEPS = [
-      { id: 1, icon: '🔬', short: '1. ¿Dónde y qué estudias?', title: 'Paso 1 · ¿Dónde y qué estás estudiando? 🔬🌱', desc: 'Cuéntanos en lenguaje cotidiano el lugar donde realizas tu investigación y si aplicas tratamientos.' },
-      { id: 2, icon: '🧪', short: '2. ¿Qué comparas?', title: 'Paso 2 · ¿Qué estás comparando? 🧪📊', desc: 'Define tus tratamientos o estímulos y anota directamente sus niveles para ir armando tu tabla Excel.' },
-      { id: 3, icon: '📐', short: '3. Muestras y tiempo', title: 'Paso 3 · ¿Cómo organizas tus muestras y mediciones? 📐⏱️', desc: 'Indica cómo distribuyes tus unidades, cuántas repeticiones tienes y si mides varias veces en el tiempo.' },
-      { id: 4, icon: '📝', short: '4. Datos y notas IA', title: 'Paso 4 · ¿Qué dato anotas en tu libreta? 📝🤖', desc: 'Selecciona el tipo de registro que tomas, define tus variables a medir y agrega notas especiales para la IA.' },
-      { id: 5, icon: '🎯', short: '5. Diagnóstico y Excel', title: 'Paso 5 · Diagnóstico Estadístico y Entregables 🎯', desc: 'Obtén tu diseño experimental, modelo sugerido, metodología lista y tu plantilla Excel blindada.' },
+      { id: 1, icon: '🔬', short: '1. ¿Dónde y qué estudias?', title: 'Paso 1 · ¿Dónde y qué estás estudiando? 🔬🌱', desc: 'Describe el entorno donde realizas tu investigación y si aplicas tratamientos o solo observas.' },
+      { id: 2, icon: '🧪', short: '2. ¿Qué comparas?', title: 'Paso 2 · ¿Qué estás comparando? 🧪📊', desc: 'Define tus tratamientos o grupos naturales y anota sus niveles para armar tu tabla Excel.' },
+      { id: 3, icon: '📐', short: '3. Muestras y tiempo', title: 'Paso 3 · Muestras, bloques y mediciones 📐⏱️', desc: 'Indica el control de variación, la unidad de medición, tus repeticiones y el seguimiento temporal.' },
+      { id: 4, icon: '📝', short: '4. Datos y notas IA', title: 'Paso 4 · Datos, variables (Y) y notas adicionales 📝🤖', desc: 'Selecciona el tipo de registro que tomas, define tus variables a medir y agrega notas especiales.' },
+      { id: 5, icon: '🎯', short: '5. Diagnóstico y Excel', title: 'Paso 5 · Diagnóstico Estadístico, Metodología y Excel 🎯', desc: 'Obtén tu diagnóstico sin contradicciones, la metodología lista y tu plantilla Excel blindada.' },
       { id: 6, icon: '📤', short: '6. Envío y Asesor', title: 'Paso 6 · Envío al Asesor y Espacio Reservado 📤🔐', desc: 'Valida tu Excel ya capturado, envíalo al asesor y accede al espacio reservado.' }
     ];
 
     /* =========================================================================
-       ESTADO GLOBAL DE LA APLICACIÓN
+       ESTADO GLOBAL
        ========================================================================= */
     function buildLevels(prefix, count) {
       return Array.from({ length: count }, (_, i) => ({
@@ -291,29 +275,29 @@
       excelAuditResult: null,
       aiAnalysisLoading: false,
       aiAnalysisResult: null,
-      expandedExamples: {}, // { optKey: true/false }
+      expandedExamples: {},
       overrides: {
-        step2Factors: false, // Permite habilitar Paso 2 aunque sea Observacional
-        q31Blocks: false,    // Permite habilitar Bloques aunque sea Laboratorio
-        q35Time: false,      // Permite habilitar Intervalos aunque no haya Medidas Repetidas
-        q42Zeros: false      // Permite habilitar Exceso de ceros aunque no sea Conteo/Proporción
+        q31Blocks: false,
+        q35Time: false,
+        q42Zeros: false
       },
       student: {
         name: '',
-        thesisTitle: ''
+        thesisTitle: '',
+        institution: ''
       },
       answers: {
-        q11_place: 'campo',       // 'laboratorio' | 'invernadero' | 'campo'
-        q12_approach: 'experimental', // 'experimental' | 'observacional'
-        q21_factors: '1',         // '1' | '2'
-        q22_xtype: 'categorica',  // 'categorica' | 'cuantitativa'
-        q31_blocks: 'dbca',       // 'dca' | 'dbca' | 'dcl'
-        q32_unit: 'coinciden',    // 'coinciden' | 'submuestreo'
+        q11_place: 'campo',           // 'laboratorio' | 'invernadero' | 'campo'
+        q12_approach: 'experimental', // 'experimental' | 'cuasi' | 'observacional'
+        q21_factors: '1',             // '0' | '1' | '2'
+        q22_xtype: 'categorica',      // 'categorica' | 'cuantitativa'
+        q31_blocks: 'dbca',           // 'dca' | 'dbca' | 'dcl'
+        q32_unit: 'coinciden',        // 'coinciden' | 'submuestreo'
         q33_reps: 4,
-        q34_repeated: 'no',       // 'no' | 'si'
-        q35_intervals: 'iguales', // 'iguales' | 'irregulares'
-        q41_ytype: 'conteo',      // 'continua' | 'conteo' | 'proporcion' | 'binaria' | 'ordinal' | 'circular'
-        q42_zeros: 'no',          // 'no' | 'si'
+        q34_repeated: 'no',           // 'no' | 'dos' | 'tres_mas'
+        q35_intervals: 'iguales',     // 'iguales' | 'irregulares'
+        q41_ytype: 'conteo',          // 'continua' | 'conteo' | 'proporcion' | 'binaria' | 'ordinal'
+        q42_zeros: 'no',              // 'no' | 'si' | 'nose'
         q4_notes: ''
       },
       config: {
@@ -336,7 +320,7 @@
     let state = createDefaultState();
 
     /* =========================================================================
-       UTILIDADES GENERALES (ESCAPE, SANITIZACIÓN, TOAST, MODAL, CLIPBOARD)
+       UTILIDADES
        ========================================================================= */
     function escapeHtml(str) {
       return String(str || '')
@@ -430,32 +414,48 @@
     }
 
     /* =========================================================================
-       REGLAS LÓGICAS DE ACTIVACIÓN Y DESHABILITACIÓN
+       REGLAS LÓGICAS DE ACTIVACIÓN Y CONDICIONALES
        ========================================================================= */
-    function isExperimentalActive() {
-      return state.answers.q12_approach === 'experimental' || state.overrides.step2Factors;
+    function isObservational() {
+      return state.answers.q12_approach === 'observacional';
+    }
+    function isQuasiExperimental() {
+      return state.answers.q12_approach === 'cuasi';
+    }
+    function comparesGroups() {
+      return state.answers.q21_factors !== '0';
+    }
+    function hasOneFactor() {
+      return state.answers.q21_factors === '1';
     }
     function hasTwoFactors() {
-      return isExperimentalActive() && state.answers.q21_factors === '2';
+      return state.answers.q21_factors === '2';
+    }
+    function isTwoGroupComparison() {
+      return hasOneFactor() && state.config.factor1Levels.length === 2;
     }
     function isBlocksSectionApplicable() {
-      return state.answers.q11_place !== 'laboratorio' || state.overrides.q31Blocks;
+      if (state.overrides.q31Blocks) return true;
+      return !isObservational() && state.answers.q11_place !== 'laboratorio';
     }
     function usesBlocks() {
-      return isExperimentalActive() && isBlocksSectionApplicable() && (state.answers.q31_blocks === 'dbca' || state.answers.q31_blocks === 'dcl');
+      return !isObservational() && isBlocksSectionApplicable() && (state.answers.q31_blocks === 'dbca' || state.answers.q31_blocks === 'dcl');
     }
     function hasSubsamples() {
       return state.answers.q32_unit === 'submuestreo';
     }
-    function isRepeatedMeasuresActive() {
-      return state.answers.q34_repeated === 'si' || state.overrides.q35Time;
+    function isPairedTwoMeasures() {
+      return state.answers.q34_repeated === 'dos';
+    }
+    function isThreePlusRepeated() {
+      return state.answers.q34_repeated === 'tres_mas' || state.overrides.q35Time;
     }
     function isZerosApplicable() {
       return state.answers.q41_ytype === 'conteo' || state.answers.q41_ytype === 'proporcion' || state.overrides.q42Zeros;
     }
 
     /* =========================================================================
-       MOTOR DE DIAGNÓSTICO ESTADÍSTICO Y ALERTAS PEDAGÓGICAS
+       MOTOR ESTADÍSTICO ESTRICTO (SIN CONTRADICCIONES)
        ========================================================================= */
     function getActiveAlerts() {
       const a = state.answers;
@@ -465,43 +465,57 @@
         alerts.push({
           severity: 'danger',
           title: '⚠️ Riesgo de pseudorreplicación detectado',
-          text: `Medir ${state.config.numSubsamples} individuos dentro de una misma parcela o unidad tratada NO equivale a tener más repeticiones. Debes promediar las submuestras por unidad experimental o incluir la unidad como efecto aleatorio anidado.`
+          text: `Medir ${state.config.numSubsamples} individuos dentro de una misma parcela o grupo NO aumenta tus repeticiones verdaderas. Debes promediar las submuestras por unidad o incluir la unidad como efecto aleatorio anidado.`
         });
       }
+
       const reps = parseInt(a.q33_reps, 10) || 1;
-      if (isExperimentalActive() && reps < 3) {
+      if (comparesGroups() && reps < 3) {
         alerts.push({
           severity: 'danger',
           title: `⚠️ Baja potencia estadística (r = ${reps})`,
-          text: 'Con menos de 3 repeticiones verdaderas por tratamiento, el error experimental es difícil de estimar y tus pruebas estadísticas tendrán muy baja potencia.'
+          text: 'Con menos de 3 repeticiones verdaderas por tratamiento o grupo, el error es difícil de estimar y tus pruebas tendrán muy baja potencia.'
         });
       }
-      if (a.q34_repeated === 'si') {
+
+      if (a.q34_repeated === 'tres_mas') {
         alerts.push({
           severity: 'warning',
-          title: '⏱️ Medidas repetidas en el tiempo',
-          text: 'Las mediciones sucesivas sobre la misma unidad o punto de trampeo (aunque renueves cebos o feromonas) están autocorrelacionadas. No analices cada fecha con ANOVAs independientes; usa Modelos Mixtos con estructura temporal.'
+          title: '⏱️ Medidas repetidas en el tiempo (3+ mediciones)',
+          text: 'Las mediciones sucesivas sobre la misma unidad o punto de trampeo (aunque renueves cebos o feromonas) están autocorrelacionadas. Evita correr ANOVAs independientes por fecha; usa Modelos Mixtos con estructura temporal.'
         });
       }
+
+      if (a.q34_repeated === 'tres_mas' && a.q35_intervals === 'irregulares') {
+        alerts.push({
+          severity: 'info',
+          title: '🗓️ Intervalos de tiempo irregulares',
+          text: 'Cuando los días entre revisiones varían (ej. 7, 10, 15 días), usa estructura de correlación temporal continua (corCAR1) y, en conteos de trampas, agrega offset(log(dias_exposicion)) para modelar capturas por trampa por día.'
+        });
+      }
+
       if (a.q41_ytype === 'conteo' || a.q41_ytype === 'proporcion') {
         alerts.push({
           severity: 'warning',
           title: '📊 Distribución no normal esperada',
-          text: 'Los conteos de insectos/frutos y porcentajes rara vez cumplen normalidad. Evita el ANOVA clásico sin diagnóstico; la ruta recomendada es un Modelo Lineal Generalizado (GLM/GLMM).'
+          text: 'Los conteos y proporciones rara vez cumplen normalidad. Evita ANOVA clásico sin diagnóstico; la ruta recomendada es un Modelo Lineal Generalizado (GLM/GLMM).'
         });
       }
-      if (isExperimentalActive() && a.q22_xtype === 'cuantitativa') {
+
+      if (comparesGroups() && !isObservational() && a.q22_xtype === 'cuantitativa' && state.config.factor1Levels.length >= 3) {
         alerts.push({
           severity: 'info',
           title: '📈 Tratamientos cuantitativos (dosis/concentraciones)',
-          text: 'Al evaluar cantidades numéricas ordenadas, evita aplicar pruebas de Tukey; lo estadísticamente correcto es ajustar una curva de respuesta (regresión lineal, polinomial o no lineal).'
+          text: 'Al evaluar 3 o más cantidades numéricas ordenadas, evita pruebas de Tukey; lo correcto es ajustar una curva de respuesta mediante regresión polinomial o no lineal.'
         });
       }
-      if (a.q41_ytype === 'circular') {
+
+      // Regla 9: 3 o más variables continuas simultáneas -> sugerencia multivariada
+      if (a.q41_ytype === 'continua' && state.config.variablesY.length >= 3) {
         alerts.push({
           severity: 'info',
-          title: '🕒 Variable horaria / circular',
-          text: 'Las horas del día (ej. 23:30 h y 00:30 h) son datos circulares: no deben promediarse de forma aritmética simple. Se requiere estadística circular (media angular, prueba de Rayleigh o Watson-Williams).'
+          title: `🧬 Análisis multivariado sugerido (${state.config.variablesY.length} variables continuas)`,
+          text: `Capturaste ${state.config.variablesY.length} variables de respuesta continuas simultáneas. Además de los análisis univariados (aplicando corrección de p-valores de Holm o Bonferroni para controlar el error Tipo I), considera complementar con un análisis multivariado (MANOVA, T² de Hotelling o PCA) para evaluar el patrón global.`
         });
       }
 
@@ -515,114 +529,167 @@
       let modelPlanB = '';
       let formulaMath = '';
       let postHoc = '';
-      let rPackages = ['readxl', 'tidyverse', 'writexl'];
+      let modelKey = 'anova'; // t_indep | t_paired | anova | factorial | lmm_time | glm_count | glm_binom | ordinal | desc
+      let rPackages = ['readxl', 'dplyr', 'ggplot2'];
 
-      // 1. Diseño experimental
-      if (!isExperimentalActive()) {
-        design = a.q11_place === 'campo'
-          ? 'Estudio Observacional de campo (muestreo descriptivo / correlacional)'
-          : 'Estudio Observacional en ambiente controlado';
+      // 1. ETIQUETA DE DISEÑO (Regla 1: Nunca DCA/DBCA si es Observacional)
+      if (isObservational()) {
+        design = comparesGroups()
+          ? 'Estudio Observacional Comparativo'
+          : 'Estudio Observacional Descriptivo / Correlacional';
+        if (a.q34_repeated === 'dos') design += ' (mediciones pareadas antes-después)';
+        if (a.q34_repeated === 'tres_mas') design += ' con seguimiento longitudinal (mediciones repetidas)';
       } else {
-        let base = 'Diseño Completamente al Azar (DCA)';
+        let base = isQuasiExperimental()
+          ? 'Diseño Cuasi-experimental'
+          : 'Diseño Completamente al Azar (DCA)';
         if (isBlocksSectionApplicable()) {
-          if (a.q31_blocks === 'dbca') base = 'Diseño de Bloques Completos al Azar (DBCA)';
+          if (a.q31_blocks === 'dbca') base = isQuasiExperimental() ? 'Diseño Cuasi-experimental en Bloques' : 'Diseño de Bloques Completos al Azar (DBCA)';
           if (a.q31_blocks === 'dcl') base = 'Diseño en Cuadrado Latino (DCL)';
         }
         design = hasTwoFactors() ? `${base} con arreglo Factorial (A × B)` : base;
-        if (isRepeatedMeasuresActive()) design += ' con Medidas Repetidas en el tiempo';
+        if (a.q34_repeated === 'dos') design += ' con mediciones pareadas (antes y después)';
+        if (a.q34_repeated === 'tres_mas') design += ' con Medidas Repetidas en el tiempo';
       }
 
-      // 2. Modelo Plan A y Plan B
-      const isMixed = usesBlocks() || hasSubsamples() || isRepeatedMeasuresActive();
+      const isMixed = usesBlocks() || hasSubsamples() || isThreePlusRepeated();
 
-      if (a.q41_ytype === 'circular') {
-        modelPlanA = 'Estadística Circular (Media angular, prueba de uniformidad de Rayleigh y prueba de Watson-Williams)';
-        formulaMath = 'θ_i = (Hora_i / 24) × 2π   (análisis sobre el círculo unitario)';
-        modelPlanB = 'Prueba no paramétrica circular de Mardia-Watson-Wheeler para comparar distribuciones horarias entre grupos.';
-        rPackages.push('circular');
+      // 2. SELECCIÓN ESTRICTA DEL MODELO
+      if (!comparesGroups()) {
+        modelKey = 'desc';
+        modelPlanA = 'Estadística Descriptiva, Intervalos de Confianza y Análisis de Correlación (Pearson / Spearman)';
+        formulaMath = 'r = Cov(X, Y) / (s_X · s_Y)';
+        modelPlanB = 'Si las variables no siguen normalidad bivariada o existen valores atípicos, emplear correlación de rangos de Spearman (ρ) o Kendall (τ).';
+        postHoc = 'No aplica (estudio descriptivo / correlacional sin comparación de grupos)';
       } else if (a.q41_ytype === 'conteo') {
+        modelKey = 'glm_count';
         const fam = (isZerosApplicable() && a.q42_zeros === 'si')
-          ? 'Binomial Negativa Cero-Inflada (ZINB)'
+          ? 'Binomial Negativa Cero-Inflada (ZINB / ZIP)'
           : 'Poisson o Binomial Negativa (controlando sobredispersión)';
         modelPlanA = isMixed ? `Modelo Lineal Generalizado Mixto (GLMM) · Familia ${fam}` : `Modelo Lineal Generalizado (GLM) · Familia ${fam}`;
-        formulaMath = 'log(μ_ij) = μ + τ_i + b_j   (con efecto aleatorio / offset temporal si aplica)';
-        modelPlanB = 'Evaluación de residuos simulados con DHARMa; si persiste sobredispersión o exceso de ceros, migrar a modelos Hurdle o Binomial Negativa con estructura AR1.';
-        rPackages.push('glmmTMB', 'DHARMa', 'emmeans', 'car', 'multcomp');
+        formulaMath = 'log(μ_ij) = μ + τ_i + u_j   (con offset temporal si los intervalos son irregulares)';
+        modelPlanB = 'Diagnóstico de residuos simulados con DHARMa; si persiste sobredispersión o exceso de ceros, ajustar modelo Hurdle o Binomial Negativa con estructura AR1.';
+        postHoc = isTwoGroupComparison()
+          ? 'No aplica prueba post-hoc (solo se comparan 2 grupos; el contraste global define la diferencia)'
+          : 'Comparación múltiple de medias marginales estimadas (emmeans) con ajuste de Tukey (α = 0.05)';
+        rPackages.push('glmmTMB', 'DHARMa', 'car', 'emmeans');
       } else if (a.q41_ytype === 'proporcion' || a.q41_ytype === 'binaria') {
+        modelKey = 'glm_binom';
         const fam = a.q41_ytype === 'binaria' ? 'Binomial (enlace logit)' : 'Binomial / Beta (enlace logit)';
         modelPlanA = isMixed ? `Modelo Lineal Generalizado Mixto (GLMM) · Familia ${fam}` : `Modelo Lineal Generalizado (GLM) · Familia ${fam}`;
-        formulaMath = 'logit(p_ij) = μ + τ_i + b_j';
-        modelPlanB = 'En caso de sobredispersión en proporciones, usar familia Beta-Binomial o regresión Beta con verificación mediante residuos simulados (DHARMa).';
-        rPackages.push('glmmTMB', 'DHARMa', 'emmeans', 'car', 'multcomp');
+        formulaMath = 'logit(p_ij) = μ + τ_i + u_j';
+        modelPlanB = 'Ante sobredispersión en proporciones, usar familia Beta-Binomial o regresión Beta validando residuos simulados con DHARMa.';
+        postHoc = isTwoGroupComparison()
+          ? 'No aplica prueba post-hoc (solo se comparan 2 grupos)'
+          : 'Comparación múltiple de proporciones ajustadas (emmeans) con ajuste de Tukey (α = 0.05)';
+        rPackages.push('glmmTMB', 'DHARMa', 'car', 'emmeans');
       } else if (a.q41_ytype === 'ordinal') {
-        modelPlanA = isMixed ? 'Modelo Acumulativo Mixto de Enlace (CLMM) o prueba de Friedman' : 'Regresión Logística Ordinal (CLM) o prueba no paramétrica de Kruskal-Wallis';
-        formulaMath = 'logit(P(Y ≤ k)) = θ_k - (τ_i + b_j)';
-        modelPlanB = 'Prueba de Kruskal-Wallis (o Friedman en bloques) seguida de comparaciones múltiples de Dunn con ajuste de Holm-Bonferroni.';
-        rPackages.push('ordinal', 'rstatix');
-      } else {
-        // Continua
-        if (isMixed) {
-          modelPlanA = 'Modelo Lineal Mixto (LMM) estimado por Máxima Verosimilitud Restringida (REML)';
-          formulaMath = usesBlocks()
-            ? 'Y_ij = μ + τ_i + β_j + ε_ij   (β_j ~ N(0, σ²_b), ε_ij ~ N(0, σ²))'
-            : 'Y_ijk = μ + τ_i + u_k + ε_ijk';
-          modelPlanB = 'Si fallan los supuestos en residuos (Shapiro-Wilk / Levene), aplicar Mínimos Cuadrados Generalizados (GLS) con pesos de varianza o GLMM familia Gamma.';
-          rPackages.push('lme4', 'lmerTest', 'emmeans', 'car', 'multcomp', 'performance');
+        modelKey = 'ordinal';
+        if (isTwoGroupComparison()) {
+          modelPlanA = isPairedTwoMeasures()
+            ? 'Prueba no paramétrica de Wilcoxon para muestras pareadas'
+            : 'Prueba no paramétrica U de Mann-Whitney (Wilcoxon rank-sum)';
+          formulaMath = 'Comparación de medianas / distribuciones de rangos (H_0: F_1 = F_2)';
+          modelPlanB = 'Regresión Logística Ordinal (CLM) para estimar razones de momios (odds ratios).';
+          postHoc = 'No aplica prueba post-hoc (solo se comparan 2 grupos)';
         } else {
-          modelPlanA = a.q22_xtype === 'cuantitativa'
-            ? 'Análisis de Regresión Lineal / Polinomial (Curva de Respuesta)'
-            : 'Análisis de Varianza (ANOVA) bajo Modelo Lineal General';
-          formulaMath = a.q22_xtype === 'cuantitativa'
-            ? 'Y_i = β_0 + β_1 X_i + β_2 X_i² + ε_i'
-            : (hasTwoFactors() ? 'Y_ijk = μ + α_i + β_j + (αβ)_ij + ε_ijk' : 'Y_ij = μ + τ_i + ε_ij');
-          modelPlanB = 'Si fallan normalidad u homocedasticidad en residuos, migrar a Modelo Lineal Generalizado (Gamma) o prueba no paramétrica de Kruskal-Wallis.';
-          rPackages.push('emmeans', 'car', 'multcomp', 'agricolae');
+          modelPlanA = usesBlocks()
+            ? 'Prueba no paramétrica de Friedman (bloques) o Modelo Acumulativo Mixto (CLMM)'
+            : 'Prueba no paramétrica de Kruskal-Wallis o Regresión Logística Ordinal (CLM)';
+          formulaMath = 'logit(P(Y ≤ k)) = θ_k - τ_i';
+          modelPlanB = 'Comparaciones múltiples por pares de Dunn con corrección de Holm-Bonferroni.';
+          postHoc = 'Prueba post-hoc de Dunn con ajuste de Holm-Bonferroni (α = 0.05)';
+        }
+        rPackages.push('rstatix');
+      } else {
+        // Y es CONTINUA
+        if (isThreePlusRepeated()) {
+          modelKey = 'lmm_time';
+          const corrStr = a.q35_intervals === 'irregulares' ? 'corCAR1 (intervalos irregulares)' : 'corAR1 (intervalos iguales)';
+          modelPlanA = `Modelo Lineal Mixto (LMM) para Medidas Repetidas con autocorrelación ${corrStr}`;
+          formulaMath = 'Y_ijt = μ + τ_i + Tiempo_t + (τ×Tiempo)_it + u_j + ε_ijt';
+          modelPlanB = 'Si fallan los supuestos en residuos, aplicar transformación Box-Cox o GLMM familia Gamma con estructura temporal.';
+          postHoc = 'Comparación de medias marginales (emmeans) dentro de cada tiempo con ajuste de Tukey (α = 0.05)';
+          rPackages.push('nlme', 'emmeans', 'car');
+        } else if (isTwoGroupComparison() && !usesBlocks()) {
+          // REGLA 2: Exactamente 2 niveles y Y continua -> Prueba t (NO ANOVA, NO Tukey)
+          if (isPairedTwoMeasures()) {
+            modelKey = 't_paired';
+            modelPlanA = 'Prueba t de Student para muestras pareadas (antes y después)';
+            formulaMath = 't = d̄ / (s_d / √n)   (donde d_i = Y_después,i − Y_antes,i)';
+            modelPlanB = 'Si las diferencias (d_i) no cumplen normalidad (Shapiro-Wilk), aplicar la prueba no paramétrica de Wilcoxon para muestras pareadas.';
+            postHoc = 'No aplica prueba post-hoc (solo se comparan 2 condiciones pareadas)';
+          } else {
+            modelKey = 't_indep';
+            modelPlanA = 'Prueba t de Student para muestras independientes (o t de Welch si falla homogeneidad de varianzas)';
+            formulaMath = 't = (ȳ_1 − ȳ_2) / SE_(ȳ_1 − ȳ_2)';
+            modelPlanB = 'Si falla homogeneidad de varianzas (Levene), usar prueba t de Welch; si falla normalidad en residuos (Shapiro-Wilk), aplicar prueba no paramétrica U de Mann-Whitney.';
+            postHoc = 'No aplica prueba post-hoc (solo se comparan 2 grupos; no se requiere Tukey ni Dunnett)';
+          }
+          rPackages.push('car');
+        } else if (hasTwoFactors()) {
+          modelKey = 'factorial';
+          modelPlanA = isMixed
+            ? 'Modelo Lineal Mixto Factorial (A × B) estimado por REML'
+            : 'ANOVA Factorial (A × B) bajo Modelo Lineal General';
+          formulaMath = 'Y_ijk = μ + α_i + β_j + (αβ)_ij + ε_ijk';
+          modelPlanB = 'Si fallan supuestos en residuos, usar Mínimos Cuadrados Generalizados (GLS), GLMM Gamma o ANOVA de rangos alineados (ARTool).';
+          postHoc = 'Comparación de medias marginales (emmeans) con prueba de Tukey sobre la interacción o efectos principales (α = 0.05)';
+          rPackages.push('car', 'emmeans', 'lme4', 'lmerTest');
+        } else {
+          // 1 factor con 3+ niveles (o DBCA)
+          modelKey = 'anova';
+          if (a.q22_xtype === 'cuantitativa' && !isObservational()) {
+            modelPlanA = usesBlocks()
+              ? 'Modelo Lineal Mixto / Regresión en Bloques (Curva de Respuesta)'
+              : 'Análisis de Regresión Lineal / Polinomial (Curva de Respuesta)';
+            formulaMath = 'Y_i = β_0 + β_1 X_i + β_2 X_i² + ε_i';
+            postHoc = 'Ajuste de curva de respuesta (regresión polinomial/no lineal) en lugar de Tukey';
+          } else {
+            modelPlanA = usesBlocks()
+              ? 'ANOVA en Bloques / Modelo Lineal Mixto (REML)'
+              : 'ANOVA de una vía bajo Modelo Lineal General';
+            formulaMath = usesBlocks()
+              ? 'Y_ij = μ + τ_i + β_j + ε_ij'
+              : 'Y_ij = μ + τ_i + ε_ij';
+            postHoc = 'Comparación múltiple de medias mediante prueba de Tukey (o Dunnett si solo comparas contra un testigo), con α = 0.05';
+          }
+          modelPlanB = usesBlocks()
+            ? 'Si fallan supuestos en residuos, aplicar prueba no paramétrica de Friedman o GLMM familia Gamma.'
+            : 'Si falla homocedasticidad, usar ANOVA de Welch; si falla normalidad, prueba no paramétrica de Kruskal-Wallis + Dunn.';
+          rPackages.push('car', 'emmeans');
         }
       }
 
-      // 3. Post-hoc
-      if (!isExperimentalActive()) {
-        postHoc = 'Análisis descriptivo, intervalos de confianza y correlaciones / comparaciones exploratorias';
-      } else if (a.q22_xtype === 'cuantitativa') {
-        postHoc = 'Ajuste de curva de respuesta (regresión polinomial o no lineal) para estimar tendencia y dosis óptima';
-      } else if (a.q41_ytype === 'circular') {
-        postHoc = 'Comparación de direcciones medias mediante prueba de Watson-Williams';
-      } else {
-        postHoc = 'Comparación múltiple de medias ajustadas mediante la prueba de Tukey (HSD) o Dunnett (si solo comparas contra un testigo), con α = 0.05';
-      }
-
-      return { design, modelPlanA, modelPlanB, formulaMath, postHoc, rPackages: [...new Set(rPackages)] };
+      return { design, modelPlanA, modelPlanB, formulaMath, postHoc, modelKey, rPackages: [...new Set(rPackages)] };
     }
 
     /* =========================================================================
-       ANÁLISIS IA DE NOTAS ADICIONALES (GEMINI API + FALLBACK LOCAL EXPERTO)
+       ANÁLISIS IA DE NOTAS ADICIONALES (GEMINI API + RESPALDO LOCAL EXPERTO)
        ========================================================================= */
     function localExpertNotesAnalyzer(notesText) {
       const n = notesText.toLowerCase();
       const recs = [];
 
+      if (n.includes('dimorfismo') || n.includes('macho') || n.includes('hembra') || n.includes('morfom')) {
+        recs.push('• **Morfometría / Dimorfismo sexual:** Como comparas 2 sexos naturales, emplea prueba t de Student (o Welch) / U de Mann-Whitney por variable y controla la tasa de falsos positivos con corrección de Holm-Bonferroni. Complementar con un PCA o MANOVA (T² de Hotelling) resaltará el dimorfismo global.');
+      }
       if (n.includes('feromona') || n.includes('confusión') || n.includes('confusion') || n.includes('trampa') || n.includes('spodoptera')) {
-        recs.push('• **Ecología Química / Trampeo:** Si las trampas testigo están separadas a cierta distancia para evitar deriva de la pluma, documenta el emparejamiento espacial o inclúyelo como efecto de bloque. Si los días de exposición entre revisiones varían, añade `offset(log(dias_exposicion))` al GLMM para modelar capturas por trampa por día.');
+        recs.push('• **Ecología Química / Trampeo:** Si las trampas testigo están fuera del área tratada para evitar deriva de la pluma, documenta la separación espacial. Si los días de exposición varían entre fechas, añade `offset(log(dias_exposicion))` al GLMM.');
       }
-      if (n.includes('eag') || n.includes('antena') || n.includes('mV') || n.includes('milivolt')) {
-        recs.push('• **Electroantenografía (EAG):** Como cada antena suele estimularse con múltiples compuestos o concentraciones, incluye el `ID_antena` como **efecto aleatorio** en un Modelo Lineal Mixto (LMM) para controlar la fatiga antenal y normalizar frente al estímulo control (solvente/estándar).');
+      if (n.includes('eag') || n.includes('antena') || n.includes('mv')) {
+        recs.push('• **Electroantenografía (EAG):** Incluye el `ID_antena` como efecto aleatorio en un Modelo Lineal Mixto para controlar la fatiga antenal y normaliza las respuestas frente al estímulo control.');
       }
-      if (n.includes('gc-ms') || n.includes('cromatog') || n.includes('volatil') || n.includes('volátil') || n.includes('compuesto')) {
-        recs.push('• **GC-MS / Volátiles:** Si cuantificas simultáneamente decenas de compuestos por muestra, complementa el análisis univariado con un enfoque multivariado (PERMANOVA + NMDS o PCA) sobre proporciones relativas o áreas normalizadas con estándar interno.');
+      if (n.includes('gc-ms') || n.includes('cromatog') || n.includes('volatil') || n.includes('volátil')) {
+        recs.push('• **GC-MS / Volátiles:** Complementa las comparaciones individuales con PERMANOVA + NMDS/PCA sobre áreas relativas o normalizadas con estándar interno.');
       }
       if (n.includes('viento') || n.includes('túnel') || n.includes('tunel') || n.includes('vuelo')) {
-        recs.push('• **Túnel de viento:** Separa claramente las respuestas binarias (ej. aterrizaje en fuente: GLMM Binomial) de las respuestas continuas de tiempo (ej. latencia o duración de vuelo: LMM o análisis de supervivencia de Kaplan-Meier si hay insectos que no despegan).');
-      }
-      if (n.includes('mortalidad') || n.includes('muerte') || n.includes('dosis') || n.includes('cl50') || n.includes('dl50')) {
-        recs.push('• **Toxicología / Dosis-Respuesta:** Si buscas estimar la Dosis o Concentración Letal Media (DL50 / CL50), utiliza un análisis **Probit o Logit** (paquete `drc` o `ecotox` en R) corrigiendo la mortalidad natural del testigo con la fórmula de Abbott.');
-      }
-      if (n.includes('faltante') || n.includes('perdi') || n.includes('muri') || n.includes('desbalance')) {
-        recs.push('• **Datos faltantes / Desbalanceo:** No reemplaces celdas perdidas con ceros; déjalas vacías (`NA`). Los Modelos Mixtos (LMM/GLMM) estimados por REML/ML manejan datos desbalanceados sin necesidad de eliminar bloques completos.');
+        recs.push('• **Túnel de viento:** Separa las respuestas binarias (aterrizaje Sí/No: GLMM Binomial) de los tiempos de vuelo (LMM o curvas de Kaplan-Meier si hay insectos que no despegan).');
       }
 
       if (recs.length === 0) {
-        recs.push('• **Recomendación general sobre tus notas:** Verifica que cualquier fuente adicional de variación mencionada (ej. fechas, lotes, observadores, edad del insecto o parcela) quede registrada como una columna en tu Excel para poder evaluarla como covariable o efecto aleatorio en el modelo.');
-        recs.push('• **Validación previa:** Antes de concluir con las pruebas de medias, inspecciona siempre los residuos del modelo ajustado (gráficos Q-Q y residuos vs. ajustados) y documenta cualquier ajuste metodológico en la sección de análisis estadístico.');
+        recs.push('• **Recomendación sobre tus notas:** Registra cualquier fuente adicional de variación mencionada (fechas, lotes, observadores o localidades) como columna en tu Excel para evaluarla como covariable o efecto aleatorio.');
+        recs.push('• **Verificación de supuestos:** Inspecciona siempre los residuos del modelo ajustado (Shapiro-Wilk, Q-Q y Levene o DHARMa) antes de reportar valores p finales.');
       }
 
       return recs.join('\n\n');
@@ -642,8 +709,8 @@
       const apiKey = "";
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
-      const systemPrompt = "Actúa como un doctor experto en bioestadística, ecología química, entomología y diseño experimental agronómico. Responde en español, de forma concisa, directa y práctica en 3 o 4 viñetas máximo, dando recomendaciones específicas sobre diseño experimental y análisis estadístico en R.";
-      const userPrompt = `Diseño preliminar detectado: ${diag.design}. Modelo preliminar: ${diag.modelPlanA}. Notas adicionales del tesista: "${notes}". Complementa la recomendación estadística con base en estas notas.`;
+      const systemPrompt = "Actúa como un doctor experto en bioestadística, ecología química, entomología y diseño experimental. Responde en español, de forma concisa y práctica en 3 viñetas máximo.";
+      const userPrompt = `Diseño detectado: ${diag.design}. Modelo: ${diag.modelPlanA}. Notas del investigador: "${notes}". Complementa la recomendación estadística.`;
 
       let successText = null;
       const delays = [1000, 2000];
@@ -666,12 +733,8 @@
               break;
             }
           }
-        } catch (err) {
-          // Silencioso para pasar a reintento o fallback local
-        }
-        if (attempt < delays.length) {
-          await new Promise(res => setTimeout(res, delays[attempt]));
-        }
+        } catch (err) {}
+        if (attempt < delays.length) await new Promise(res => setTimeout(res, delays[attempt]));
       }
 
       state.aiAnalysisLoading = false;
@@ -691,73 +754,90 @@
       const diag = computeDiagnosis();
       const isFuture = state.methodologyTense === 'future';
 
-      const vEst = isFuture ? 'se establecerá' : 'se estableció';
+      const vEst = isFuture ? 'se llevará a cabo' : 'se llevó a cabo';
       const vEval = isFuture ? 'se evaluarán' : 'se evaluaron';
+      const vComp = isFuture ? 'se compararán' : 'se compararon';
       const vReg = isFuture ? 'se registrarán' : 'se registraron';
       const vAnal = isFuture ? 'serán analizados' : 'fueron analizados';
       const vVerif = isFuture ? 'se verificarán' : 'se verificaron';
-      const vApl = isFuture ? 'se aplicará' : 'se aplicó';
       const vOpt = isFuture ? 'se optará' : 'se optó';
+      const vApl = isFuture ? 'se aplicará' : 'se aplicó';
       const vProc = isFuture ? 'se procesarán' : 'se procesaron';
-      const vProm = isFuture ? 'se promediarán' : 'se promediaron';
 
-      const f1Name = c.factor1Name || 'Tratamiento';
+      const f1Name = c.factor1Name || (isObservational() ? 'Grupo' : 'Tratamiento');
       const f1Codes = c.factor1Levels.map(l => l.code || 'Nivel').join(', ');
       const varsY = c.variablesY.map(v => `${v.name}${v.unit ? ` (${v.unit})` : ''}`).join(', ');
       const reps = parseInt(a.q33_reps, 10) || 4;
 
-      let p1 = `Diseño experimental.\nEl estudio ${vEst} bajo un ${diag.design}. `;
-      if (isExperimentalActive()) {
-        p1 += `En el experimento ${vEval} ${c.factor1Levels.length} niveles del factor ${f1Name} (${f1Codes})`;
+      let p1 = `Diseño del estudio.\nLa investigación ${vEst} bajo un ${diag.design}. `;
+      if (comparesGroups()) {
+        if (isObservational()) {
+          p1 += `En el estudio ${vComp} ${c.factor1Levels.length} niveles del factor natural ${f1Name} (${f1Codes})`;
+        } else {
+          p1 += `En el experimento ${vEval} ${c.factor1Levels.length} niveles del factor ${f1Name} (${f1Codes})`;
+        }
         if (hasTwoFactors()) {
           const f2Name = c.factor2Name || 'Factor_B';
           const f2Codes = c.factor2Levels.map(l => l.code || 'Nivel').join(', ');
           p1 += ` en combinación con ${c.factor2Levels.length} niveles de ${f2Name} (${f2Codes})`;
         }
-        p1 += `, con ${reps} repeticiones verdaderas por tratamiento`;
+        p1 += `, considerando ${reps} ${isObservational() ? 'unidades de observación independientes' : 'repeticiones verdaderas'} por ${isObservational() ? 'grupo' : 'tratamiento'}`;
         if (usesBlocks()) p1 += ` distribuidas en ${c.numBlocks} bloques`;
         p1 += `. Las variables de respuesta que ${vReg} son: ${varsY}.`;
         if (hasSubsamples()) {
-          p1 += ` Dado que ${vReg} ${c.numSubsamples} submuestras por unidad experimental, estas ${vProm} por unidad (o se modelarán como efecto aleatorio anidado) para evitar pseudorreplicación.`;
+          p1 += ` Dado que ${vReg} ${c.numSubsamples} submuestras por unidad, estas se promediarán por unidad (o se modelarán como efecto aleatorio anidado) para evitar pseudorreplicación.`;
         }
       } else {
-        p1 += `El levantamiento de información ${vEst} sin manipulación de tratamientos, registrando las variables: ${varsY}.`;
+        p1 += `El levantamiento de información ${vEst} sin asignación de tratamientos, registrando las variables: ${varsY}.`;
       }
 
-      let p2 = `\n\nAnálisis estadístico.\nLos datos ${vAnal} mediante un ${diag.modelPlanA}, representado por la estructura:\n\n    ${diag.formulaMath}\n\n`;
-      p2 += `Previo a la inferencia, ${vVerif} los supuestos estadísticos directamente sobre los residuos del modelo ajustado (normalidad mediante Shapiro-Wilk y gráficos Q-Q; homogeneidad de varianzas mediante Levene o residuos simulados en modelos generalizados). En caso de incumplimiento de los supuestos paramétricos, ${vOpt} por el siguiente plan de contingencia: ${diag.modelPlanB}`;
+      let p2 = `\n\nAnálisis estadístico.\nLos datos ${vAnal} mediante ${diag.modelPlanA}, representado por la estructura:\n\n    ${diag.formulaMath}\n\n`;
+      p2 += `Previo a la inferencia, ${vVerif} los supuestos estadísticos sobre los residuos del modelo (normalidad mediante Shapiro-Wilk y gráficos Q-Q; homogeneidad de varianzas mediante Levene, o residuos simulados en modelos generalizados). En caso de incumplimiento, ${vOpt} por el plan de contingencia: ${diag.modelPlanB}`;
 
-      let p3 = `\n\nCuando el análisis global indique diferencias estadísticamente significativas (α = 0.05), ${vApl} la ${diag.postHoc.toLowerCase()}. Todos los análisis ${vProc} en el entorno estadístico R / RStudio.`;
+      let p3 = '';
+      if (diag.modelKey === 't_indep' || diag.modelKey === 't_paired' || !comparesGroups() || isTwoGroupComparison()) {
+        p3 = `\n\nTodas las pruebas de hipótesis se evaluarán con un nivel de significancia de α = 0.05.`;
+      } else {
+        p3 = `\n\nCuando el análisis global indique diferencias estadísticamente significativas (α = 0.05), ${vApl} la ${diag.postHoc.toLowerCase()}.`;
+      }
+
+      if (a.q41_ytype === 'continua' && c.variablesY.length >= 3) {
+        p3 += ` Al evaluarse múltiples variables continuas simultáneamente, se recomienda complementar con ajuste de valores p (Holm-Bonferroni) o un análisis multivariado (MANOVA / PCA).`;
+      }
+
+      p3 += ` Todos los análisis ${vProc} en el entorno estadístico R / RStudio.`;
 
       return p1 + p2 + p3;
     }
 
     /* =========================================================================
-       ESTRUCTURA DE DATOS TIDY DATA Y EXCEL PROTEGIDO (.XLSX)
+       TABLA TIDY DATA Y EXPORTACIÓN DE EXCEL PROTEGIDO (.XLSX)
        ========================================================================= */
     function buildTidyDatasetStructure() {
       const c = state.config;
-      const f1Key = sanitizeForR(c.factor1Name || 'tratamiento');
-      const f1Vals = isExperimentalActive()
-        ? c.factor1Levels.map((l, i) => (l.code || `T${i}`).trim())
+      const f1Key = sanitizeForR(c.factor1Name || (isObservational() ? 'grupo' : 'tratamiento'));
+      const f1Vals = comparesGroups()
+        ? c.factor1Levels.map((l, i) => (l.code || `N${i + 1}`).trim())
         : ['Muestra'];
       const f2Key = sanitizeForR(c.factor2Name || 'factor_b');
       const f2Vals = hasTwoFactors()
-        ? c.factor2Levels.map((l, i) => (l.code || `B${i}`).trim())
+        ? c.factor2Levels.map((l, i) => (l.code || `B${i + 1}`).trim())
         : [null];
 
       const nBlocks = usesBlocks() ? Math.max(1, parseInt(c.numBlocks, 10) || 4) : 0;
       const nReps = Math.max(1, parseInt(state.answers.q33_reps, 10) || 4);
       const nSubs = hasSubsamples() ? Math.max(1, parseInt(c.numSubsamples, 10) || 5) : 0;
-      const times = isRepeatedMeasuresActive() ? parseList(c.timeLabels, ['Sem1', 'Sem2']) : [null];
+      const times = isPairedTwoMeasures()
+        ? ['Antes', 'Despues']
+        : (isThreePlusRepeated() ? parseList(c.timeLabels, ['Sem1', 'Sem2']) : [null]);
 
       const designCols = [{ key: 'id_obs', label: 'ID Observación', unit: 'entero', role: 'Diseño (Bloqueado)' }];
       if (nBlocks > 0) designCols.push({ key: 'bloque', label: 'Bloque', unit: 'categórico', role: 'Diseño (Bloqueado)' });
-      if (isExperimentalActive()) designCols.push({ key: f1Key, label: c.factor1Name || 'Tratamiento', unit: 'categórico', role: 'Diseño (Bloqueado)' });
+      if (comparesGroups()) designCols.push({ key: f1Key, label: c.factor1Name || 'Grupo', unit: 'categórico', role: 'Diseño (Bloqueado)' });
       if (hasTwoFactors()) designCols.push({ key: f2Key, label: c.factor2Name || 'Factor_B', unit: 'categórico', role: 'Diseño (Bloqueado)' });
-      if (nBlocks === 0) designCols.push({ key: 'repeticion', label: 'Repetición', unit: 'entero', role: 'Diseño (Bloqueado)' });
+      if (nBlocks === 0) designCols.push({ key: isObservational() ? 'individuo' : 'repeticion', label: isObservational() ? 'Individuo / Unidad' : 'Repetición', unit: 'entero', role: 'Diseño (Bloqueado)' });
       if (nSubs > 0) designCols.push({ key: 'submuestra', label: 'Submuestra (UO)', unit: 'entero', role: 'Diseño (Bloqueado)' });
-      if (isRepeatedMeasuresActive()) designCols.push({ key: 'tiempo', label: 'Tiempo de medición', unit: 'temporal', role: 'Diseño (Bloqueado)' });
+      if (times[0] !== null) designCols.push({ key: 'tiempo', label: 'Tiempo / Medición', unit: 'temporal', role: 'Diseño (Bloqueado)' });
 
       const yCols = (c.variablesY.length ? c.variablesY : [{ name: 'Variable Y', unit: '' }]).map(v => {
         const base = sanitizeForR(v.name);
@@ -775,6 +855,7 @@
       const blockIter = nBlocks > 0 ? Array.from({ length: nBlocks }, (_, i) => `B${i + 1}`) : [null];
       const repIter = nBlocks > 0 ? [null] : Array.from({ length: nReps }, (_, i) => i + 1);
       const subIter = nSubs > 0 ? Array.from({ length: nSubs }, (_, i) => i + 1) : [null];
+      const repColKey = isObservational() ? 'individuo' : 'repeticion';
 
       outer:
       for (const b of blockIter) {
@@ -785,9 +866,9 @@
                 for (const t of times) {
                   const row = { id_obs: id++ };
                   if (b !== null) row.bloque = b;
-                  if (isExperimentalActive()) row[f1Key] = f1;
+                  if (comparesGroups()) row[f1Key] = f1;
                   if (f2 !== null) row[f2Key] = f2;
-                  if (r !== null) row.repeticion = r;
+                  if (r !== null) row[repColKey] = r;
                   if (s !== null) row.submuestra = s;
                   if (t !== null) row.tiempo = t;
                   yCols.forEach(y => { row[y.key] = ''; });
@@ -805,11 +886,11 @@
 
     function calculateTotalRows() {
       const c = state.config;
-      const f1 = isExperimentalActive() ? Math.max(1, c.factor1Levels.length) : 1;
+      const f1 = comparesGroups() ? Math.max(1, c.factor1Levels.length) : 1;
       const f2 = hasTwoFactors() ? Math.max(1, c.factor2Levels.length) : 1;
       const bOrR = usesBlocks() ? Math.max(1, parseInt(c.numBlocks, 10) || 4) : Math.max(1, parseInt(state.answers.q33_reps, 10) || 4);
       const subs = hasSubsamples() ? Math.max(1, parseInt(c.numSubsamples, 10) || 5) : 1;
-      const t = isRepeatedMeasuresActive() ? parseList(c.timeLabels, ['Sem1', 'Sem2']).length : 1;
+      const t = isPairedTwoMeasures() ? 2 : (isThreePlusRepeated() ? parseList(c.timeLabels, ['Sem1', 'Sem2']).length : 1);
       return f1 * f2 * bOrR * subs * t;
     }
 
@@ -820,7 +901,7 @@
     async function downloadProtectedExcel() {
       try {
         if (typeof ExcelJS === 'undefined') {
-          showToast('La librería ExcelJS aún está cargando. Intenta de nuevo en un segundo.', 'warning');
+          showToast('ExcelJS aún está cargando. Intenta de nuevo en un segundo.', 'warning');
           return;
         }
 
@@ -830,7 +911,7 @@
         wb.creator = `RStat · ${ADVISOR_CONTACT.name}`;
         wb.created = new Date();
 
-        // ---------------- HOJA 1: DATOS ----------------
+        // HOJA 1: DATOS
         const ws = wb.addWorksheet('Datos', { views: [{ state: 'frozen', ySplit: 1 }] });
         ws.columns = allCols.map(col => ({
           header: col.key,
@@ -844,12 +925,6 @@
           cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F2942' } };
           cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
           cell.alignment = { vertical: 'middle', horizontal: 'center' };
-          cell.border = {
-            top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-            bottom: { style: 'medium', color: { argb: 'FF0F2942' } },
-            left: { style: 'thin', color: { argb: 'FF334155' } },
-            right: { style: 'thin', color: { argb: 'FF334155' } }
-          };
           cell.protection = { locked: true };
         });
 
@@ -896,7 +971,7 @@
           deleteColumns: false
         });
 
-        // ---------------- HOJA 2: DICCIONARIO ----------------
+        // HOJA 2: DICCIONARIO
         const wsDict = wb.addWorksheet('Diccionario');
         wsDict.columns = [
           { header: 'Columna en R', key: 'c1', width: 24 },
@@ -914,12 +989,12 @@
 
         allCols.forEach(c => wsDict.addRow({ c1: c.key, c2: c.label, c3: c.unit, c4: c.role }));
 
-        if (isExperimentalActive()) {
+        if (comparesGroups()) {
           wsDict.addRow([]);
-          const secTitle = wsDict.addRow(['DESCRIPCIÓN DE FACTORES Y TRATAMIENTOS']);
+          const secTitle = wsDict.addRow(['DESCRIPCIÓN DE FACTORES / GRUPOS']);
           secTitle.font = { name: 'Calibri', size: 12, bold: true, color: { argb: 'FF0F2942' } };
 
-          const tHeader = wsDict.addRow(['Factor', 'No.', 'Nivel / Código', 'Descripción detallada (para tesis / artículo)']);
+          const tHeader = wsDict.addRow(['Factor / Grupo', 'No.', 'Nivel / Código', 'Descripción detallada']);
           tHeader.height = 22;
           tHeader.eachCell(cell => {
             cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F2942' } };
@@ -928,16 +1003,16 @@
           });
 
           state.config.factor1Levels.forEach((lv, idx) => {
-            wsDict.addRow([state.config.factor1Name || 'Tratamiento', idx + 1, lv.code || `T${idx}`, lv.desc || '(Sin descripción)']);
+            wsDict.addRow([state.config.factor1Name || 'Grupo', idx + 1, lv.code || `N${idx + 1}`, lv.desc || '(Sin descripción)']);
           });
           if (hasTwoFactors()) {
             state.config.factor2Levels.forEach((lv, idx) => {
-              wsDict.addRow([state.config.factor2Name || 'Factor_B', idx + 1, lv.code || `B${idx}`, lv.desc || '(Sin descripción)']);
+              wsDict.addRow([state.config.factor2Name || 'Factor_B', idx + 1, lv.code || `B${idx + 1}`, lv.desc || '(Sin descripción)']);
             });
           }
         }
 
-        // ---------------- HOJA 3: INSTRUCCIONES ----------------
+        // HOJA 3: INSTRUCCIONES
         const wsInst = wb.addWorksheet('Instrucciones');
         wsInst.columns = [{ header: 'Ficha de Proyecto e Instrucciones de Captura · RStat', key: 'txt', width: 96 }];
         const iHeader = wsInst.getRow(1);
@@ -953,15 +1028,16 @@
           '',
           'PORTADA DEL PROYECTO:',
           `• Tesista: ${state.student.name || '(No especificado)'}`,
+          `• Institución: ${state.student.institution || '(No especificada)'}`,
           `• Título tentativo: ${state.student.thesisTitle || '(No especificado)'}`,
-          `• Diseño experimental: ${diag.design}`,
-          `• Modelo estadístico sugerido: ${diag.modelPlanA}`,
+          `• Diseño: ${diag.design}`,
+          `• Modelo sugerido: ${diag.modelPlanA}`,
           '',
-          'REGLAS OBLIGATORIAS PARA CAPTURAR TUS DATOS:',
+          'REGLAS OBLIGATORIAS DE CAPTURA:',
           '1. Captura ÚNICAMENTE dentro de las celdas AMARILLAS de la hoja "Datos".',
-          '2. Las columnas grises (Diseño) y el área exterior están protegidas contra escritura o pegado fuera de rango.',
-          '3. Escribe únicamente números con punto decimal (ej. 14.5, nunca "14.5 cm" ni coma decimal).',
-          '4. Dato faltante ≠ Cero: si una unidad se perdió o murió, deja la celda VACÍA. Nunca escribas 0, "-", "NA" ni "ND".',
+          '2. Las columnas grises (Diseño) y el área exterior están protegidas.',
+          '3. Escribe únicamente números con punto decimal (ej. 14.5, nunca "14.5 mm" ni coma decimal).',
+          '4. Dato faltante ≠ Cero: si un dato se perdió, deja la celda VACÍA. Nunca escribas 0, "-", "NA" ni "ND".',
           `5. Al terminar, valida tu Excel en el Paso 6 de RStat y envíalo a ${ADVISOR_CONTACT.email} o por WhatsApp al ${ADVISOR_CONTACT.whatsappDisplay}.`
         ];
         lines.forEach(line => {
@@ -980,7 +1056,7 @@
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
 
-        showToast(`Plantilla ${getExcelDownloadFilename()} descargada con éxito.`, 'success');
+        showToast(`Plantilla ${getExcelDownloadFilename()} descargada.`, 'success');
       } catch (err) {
         console.error(err);
         showToast('Error al generar el archivo Excel.', 'error');
@@ -1030,7 +1106,7 @@
         const dataRowCount = Math.max(0, ws.rowCount - 1);
 
         if (dataRowCount !== expectedRows.length) {
-          textErrors.push(`El número de filas (${dataRowCount}) difiere del esperado (${expectedRows.length}). Verifica si agregaste o borraste filas.`);
+          textErrors.push(`El número de filas (${dataRowCount}) difiere del esperado (${expectedRows.length}).`);
         }
 
         for (let r = 2; r <= ws.rowCount; r++) {
@@ -1047,7 +1123,7 @@
               if (!isNaN(parsed) && String(val).trim() !== '') {
                 capturedCount++;
               } else {
-                textErrors.push(`Fila ${r}, columna "${colName}": valor no numérico detectado ("${val}").`);
+                textErrors.push(`Fila ${r}, columna "${colName}": valor no numérico ("${val}").`);
               }
             }
           }
@@ -1071,127 +1147,236 @@
     }
 
     /* =========================================================================
-       SCRIPTS DE R (ESPACIO RESERVADO DEL ASESOR - PIN 19863571)
+       GENERADOR DE SCRIPTS DE R (AUTO-INSTALACIÓN + file.choose())
        ========================================================================= */
     function generateRAnalysisScript() {
       const a = state.answers;
       const diag = computeDiagnosis();
       const { yCols } = buildTidyDatasetStructure();
-      const fileName = getExcelDownloadFilename();
-      const f1 = sanitizeForR(state.config.factor1Name || 'tratamiento');
+      const f1 = sanitizeForR(state.config.factor1Name || (isObservational() ? 'grupo' : 'tratamiento'));
       const f2 = sanitizeForR(state.config.factor2Name || 'factor_b');
       const yMain = yCols[0] ? yCols[0].key : 'variable_y';
+      const yLabel = state.config.variablesY[0]
+        ? `${state.config.variablesY[0].name}${state.config.variablesY[0].unit ? ` (${state.config.variablesY[0].unit})` : ''}`
+        : yMain;
 
-      const libs = diag.rPackages.map(p => `library(${p})`).join('\n');
+      const pkgListStr = diag.rPackages.map(p => `"${p}"`).join(', ');
       const factorTerm = hasTwoFactors() ? `${f1} * ${f2}` : f1;
       const randomTerms = [];
       if (usesBlocks()) randomTerms.push('(1 | bloque)');
-      if (hasSubsamples()) randomTerms.push(`(1 | ${f1}:repeticion)`);
-      if (isRepeatedMeasuresActive()) randomTerms.push('(1 | id_obs)');
+      if (hasSubsamples()) randomTerms.push(`(1 | ${f1}:${isObservational() ? 'individuo' : 'repeticion'})`);
 
-      let modelBlock = '';
-      if (a.q41_ytype === 'conteo') {
+      let analysisBlock = '';
+      let plotBlock = '';
+
+      if (diag.modelKey === 't_indep') {
+        analysisBlock = `# 3. VERIFICACIÓN DE SUPUESTOS Y PRUEBA t (2 GRUPOS INDEPENDIENTES)
+modelo_aux <- lm(${yMain} ~ ${f1}, data = datos)
+print(shapiro.test(residuals(modelo_aux)))
+print(car::leveneTest(${yMain} ~ ${f1}, data = datos))
+
+# Plan A: Prueba t de Student (var.equal = TRUE) o t de Welch (var.equal = FALSE si Levene p < 0.05)
+print(t.test(${yMain} ~ ${f1}, data = datos, var.equal = TRUE))
+print(t.test(${yMain} ~ ${f1}, data = datos, var.equal = FALSE))
+
+# Plan B (No paramétrico si falla normalidad): Prueba U de Mann-Whitney
+print(wilcox.test(${yMain} ~ ${f1}, data = datos))`;
+
+        plotBlock = `# 4. GRÁFICO PUBLICABLE (BOXPLOT + PUNTOS)
+grafico <- ggplot(datos, aes(x = ${f1}, y = ${yMain}, fill = ${f1})) +
+  geom_boxplot(alpha = 0.75, width = 0.5, outlier.shape = NA) +
+  geom_jitter(width = 0.12, alpha = 0.6, size = 2) +
+  scale_fill_manual(values = c("#0F2942", "#1B5E4B")) +
+  labs(title = "Comparación entre grupos", x = "${state.config.factor1Name || 'Grupo'}", y = "${yLabel}") +
+  theme_classic(base_size = 13) +
+  theme(legend.position = "none")
+print(grafico)`;
+      } else if (diag.modelKey === 't_paired') {
+        analysisBlock = `# 3. PRUEBA t PAREADA Y WILCOXON PAREADO (ANTES Y DESPUÉS)
+datos_antes   <- datos %>% filter(tiempo == "Antes") %>% pull(${yMain})
+datos_despues <- datos %>% filter(tiempo == "Despues") %>% pull(${yMain})
+
+# Normalidad de las diferencias
+print(shapiro.test(datos_despues - datos_antes))
+
+# Plan A: Prueba t pareada
+print(t.test(datos_despues, datos_antes, paired = TRUE))
+
+# Plan B: Prueba de Wilcoxon pareada
+print(wilcox.test(datos_despues, datos_antes, paired = TRUE))`;
+
+        plotBlock = `# 4. GRÁFICO PAREADO
+grafico <- ggplot(datos, aes(x = tiempo, y = ${yMain}, fill = tiempo)) +
+  geom_boxplot(alpha = 0.75, width = 0.45) +
+  scale_fill_manual(values = c("#0F2942", "#1B5E4B")) +
+  labs(title = "Comparación antes y después", x = "Medición", y = "${yLabel}") +
+  theme_classic(base_size = 13) +
+  theme(legend.position = "none")
+print(grafico)`;
+      } else if (diag.modelKey === 'glm_count') {
         const randStr = randomTerms.length ? ` + ${randomTerms.join(' + ')}` : '';
-        modelBlock = `# Modelo Lineal Generalizado (Binomial Negativa / Poisson)
+        analysisBlock = `# 3. MODELO LINEAL GENERALIZADO (CONTEOS: POISSON / BINOMIAL NEGATIVA)
 modelo <- glmmTMB(${yMain} ~ ${factorTerm}${randStr},
-                  family = nbinom2,
+                  family = nbinom2, # Cambiar a poisson si no hay sobredispersión
                   data = datos)
-summary(modelo)
-Anova(modelo, type = "III")
-sim_res <- simulateResiduals(fittedModel = modelo, plot = TRUE)
-testDispersion(sim_res)
-testZeroInflation(sim_res)`;
-      } else if (a.q41_ytype === 'proporcion' || a.q41_ytype === 'binaria') {
+print(summary(modelo))
+print(car::Anova(modelo, type = "III"))
+
+# Diagnóstico de residuos simulados (DHARMa)
+sim_res <- DHARMa::simulateResiduals(fittedModel = modelo, plot = TRUE)
+DHARMa::testDispersion(sim_res)
+DHARMa::testZeroInflation(sim_res)
+
+# Medias marginales estimadas
+medias_aj <- emmeans::emmeans(modelo, ~ ${factorTerm}, type = "response")
+print(medias_aj)
+${isTwoGroupComparison() ? '' : 'print(pairs(medias_aj, adjust = "tukey"))'}`;
+
+        plotBlock = `# 4. GRÁFICO DE MEDIAS AJUSTADAS
+df_plot <- as.data.frame(medias_aj)
+col_y <- intersect(c("response", "rate", "emmean"), names(df_plot))[1]
+grafico <- ggplot(df_plot, aes(x = ${f1}, y = .data[[col_y]])) +
+  geom_col(fill = "#1B5E4B", width = 0.55) +
+  labs(title = "Medias ajustadas (GLMM)", x = "${state.config.factor1Name || 'Tratamiento'}", y = "${yLabel}") +
+  theme_classic(base_size = 13)
+print(grafico)`;
+      } else if (diag.modelKey === 'glm_binom') {
         const randStr = randomTerms.length ? ` + ${randomTerms.join(' + ')}` : '';
-        modelBlock = `# Modelo Lineal Generalizado (Binomial)
+        analysisBlock = `# 3. MODELO LINEAL GENERALIZADO (BINOMIAL / PROPORCIÓN)
 modelo <- glmmTMB(${yMain} ~ ${factorTerm}${randStr},
                   family = binomial(link = "logit"),
                   data = datos)
-summary(modelo)
-Anova(modelo, type = "III")
-sim_res <- simulateResiduals(fittedModel = modelo, plot = TRUE)`;
-      } else if (randomTerms.length > 0) {
-        modelBlock = `# Modelo Lineal Mixto (REML)
-modelo <- lmer(${yMain} ~ ${factorTerm} + ${randomTerms.join(' + ')}, data = datos)
-anova(modelo, type = 3)
-summary(modelo)
+print(summary(modelo))
+print(car::Anova(modelo, type = "III"))
+sim_res <- DHARMa::simulateResiduals(fittedModel = modelo, plot = TRUE)
+medias_aj <- emmeans::emmeans(modelo, ~ ${factorTerm}, type = "response")
+print(medias_aj)`;
 
-# Verificación de supuestos sobre RESIDUOS
-residuos <- residuals(modelo)
-shapiro.test(residuos)
-qqnorm(residuos); qqline(residuos, col = "red")`;
+        plotBlock = `# 4. GRÁFICO DE PROPORCIONES ESTIMADAS
+df_plot <- as.data.frame(medias_aj)
+grafico <- ggplot(df_plot, aes(x = ${f1}, y = prob)) +
+  geom_col(fill = "#0F2942", width = 0.55) +
+  labs(title = "Probabilidad / Proporción estimada", x = "${state.config.factor1Name || 'Tratamiento'}", y = "${yLabel}") +
+  theme_classic(base_size = 13)
+print(grafico)`;
+      } else if (diag.modelKey === 'lmm_time') {
+        const corrFn = a.q35_intervals === 'irregulares' ? 'corCAR1(form = ~ 1 | id_obs)' : 'corAR1(form = ~ 1 | id_obs)';
+        analysisBlock = `# 3. MODELO LINEAL MIXTO PARA MEDIDAS REPETIDAS (nlme)
+modelo <- nlme::lme(${yMain} ~ ${factorTerm} * tiempo,
+                    random = ~ 1 | id_obs,
+                    correlation = nlme::${corrFn},
+                    data = datos, na.action = na.omit)
+print(anova(modelo))
+print(shapiro.test(residuals(modelo)))
+medias_aj <- emmeans::emmeans(modelo, ~ ${factorTerm} | tiempo)
+print(medias_aj)
+print(pairs(medias_aj, adjust = "tukey"))`;
+
+        plotBlock = `# 4. GRÁFICO LONGITUDINAL
+grafico <- ggplot(datos, aes(x = tiempo, y = ${yMain}, color = ${f1}, group = ${f1})) +
+  stat_summary(fun = mean, geom = "line", linewidth = 1) +
+  stat_summary(fun = mean, geom = "point", size = 2.5) +
+  labs(title = "Evolución temporal por tratamiento", x = "Tiempo", y = "${yLabel}") +
+  theme_classic(base_size = 13)
+print(grafico)`;
+      } else if (diag.modelKey === 'ordinal') {
+        analysisBlock = `# 3. ANÁLISIS NO PARAMÉTRICO (ESCALA ORDINAL)
+${isTwoGroupComparison()
+  ? `print(wilcox.test(${yMain} ~ ${f1}, data = datos))`
+  : `print(kruskal.test(${yMain} ~ ${f1}, data = datos))\nprint(rstatix::dunn_test(datos, ${yMain} ~ ${f1}, p.adjust.method = "holm"))`}`;
+
+        plotBlock = `# 4. GRÁFICO DE CAJAS (MEDIANAS Y RANGOS)
+grafico <- ggplot(datos, aes(x = ${f1}, y = ${yMain})) +
+  geom_boxplot(fill = "#1B5E4B", alpha = 0.7, width = 0.5) +
+  labs(title = "Distribución por grupo (escala ordinal)", x = "${state.config.factor1Name || 'Grupo'}", y = "${yLabel}") +
+  theme_classic(base_size = 13)
+print(grafico)`;
+      } else if (diag.modelKey === 'desc') {
+        analysisBlock = `# 3. ESTADÍSTICA DESCRIPTIVA Y CORRELACIÓN
+print(summary(datos))`;
+        plotBlock = `# 4. HISTOGRAMA DE DISTRIBUCIÓN
+grafico <- ggplot(datos, aes(x = ${yMain})) +
+  geom_histogram(fill = "#0F2942", color = "white", bins = 15) +
+  labs(title = "Distribución de ${yLabel}", x = "${yLabel}", y = "Frecuencia") +
+  theme_classic(base_size = 13)
+print(grafico)`;
       } else {
-        modelBlock = `# Modelo Lineal General (ANOVA)
-modelo <- lm(${yMain} ~ ${factorTerm}, data = datos)
-Anova(modelo, type = "III")
+        // ANOVA / Factorial
+        analysisBlock = `# 3. MODELO LINEAL (ANOVA) Y VERIFICACIÓN DE SUPUESTOS EN RESIDUOS
+modelo <- lm(${yMain} ~ ${factorTerm}${usesBlocks() ? ' + bloque' : ''}, data = datos)
+print(car::Anova(modelo, type = "III"))
 
-# Verificación de supuestos sobre RESIDUOS
-residuos <- residuals(modelo)
-shapiro.test(residuos)
-leveneTest(${yMain} ~ ${f1}, data = datos)
-par(mfrow = c(2, 2)); plot(modelo); par(mfrow = c(1, 1))`;
+# Verificación de supuestos sobre los RESIDUOS del modelo
+print(shapiro.test(residuals(modelo)))
+print(car::leveneTest(${yMain} ~ ${f1}, data = datos))
+par(mfrow = c(2, 2)); plot(modelo); par(mfrow = c(1, 1))
+
+# Comparación múltiple de medias (Tukey)
+medias_aj <- emmeans::emmeans(modelo, ~ ${factorTerm})
+print(medias_aj)
+print(pairs(medias_aj, adjust = "tukey"))`;
+
+        plotBlock = `# 4. GRÁFICO DE MEDIAS CON BARRAS DE ERROR
+df_plot <- as.data.frame(medias_aj)
+grafico <- ggplot(df_plot, aes(x = ${f1}, y = emmean)) +
+  geom_col(fill = "#1B5E4B", width = 0.55) +
+  geom_errorbar(aes(ymin = lower.CL, ymax = upper.CL), width = 0.2) +
+  labs(title = "Comparación de medias (IC 95%)", x = "${state.config.factor1Name || 'Tratamiento'}", y = "${yLabel}") +
+  theme_classic(base_size = 13)
+print(grafico)`;
       }
 
       return `# ==============================================================================
-# RStat · SCRIPT COMPLETO DE ANÁLISIS, GRÁFICOS ggplot2 Y TABLAS
-# Tesista: ${state.student.name || 'No especificado'}
-# Diseño:  ${diag.design}
-# Modelo:  ${diag.modelPlanA}
+# RStat · SCRIPT DE ANÁLISIS ESTADÍSTICO PARA RSTUDIO (WINDOWS / macOS)
+# Tesista:     ${state.student.name || 'No especificado'}
+# Institución: ${state.student.institution || 'No especificada'}
+# Diseño:      ${diag.design}
+# Modelo:      ${diag.modelPlanA}
 # ==============================================================================
 
-# 1. CARGAR PAQUETES
-${libs}
+# 1. INSTALACIÓN AUTOMÁTICA DE LIBRERÍAS Y DEPENDENCIAS
+paquetes_necesarios <- c(${pkgListStr})
+for (pkg in paquetes_necesarios) {
+  if (!require(pkg, character.only = TRUE)) {
+    install.packages(pkg, dependencies = TRUE)
+    library(pkg, character.only = TRUE)
+  }
+}
 
-# 2. IMPORTAR BASE DE DATOS
-datos <- read_excel("${fileName}", sheet = "Datos") %>%
+# 2. SELECCIÓN INTERACTIVA DEL ARCHIVO EXCEL (NO ASUME CARPETA RAÍZ)
+cat("Selecciona tu archivo Excel de RStat (.xlsx) en la ventana emergente...\\n")
+ruta_archivo <- file.choose()
+datos <- readxl::read_excel(ruta_archivo, sheet = "Datos")
+
+# Convertir factores a categóricos
+datos <- datos %>%
   mutate(
-    ${usesBlocks() ? 'bloque = as.factor(bloque),\n    ' : ''}${isExperimentalActive() ? `${f1} = as.factor(${f1})` : 'id_obs = as.factor(id_obs)'}${hasTwoFactors() ? `,\n    ${f2} = as.factor(${f2})` : ''}${isRepeatedMeasuresActive() ? ',\n    tiempo = as.factor(tiempo)' : ''}
+    ${usesBlocks() ? 'bloque = as.factor(bloque),\n    ' : ''}${comparesGroups() ? `${f1} = as.factor(${f1})` : 'id_obs = as.factor(id_obs)'}${hasTwoFactors() ? `,\n    ${f2} = as.factor(${f2})` : ''}${(isPairedTwoMeasures() || isThreePlusRepeated()) ? ',\n    tiempo = as.factor(tiempo)' : ''}
   )
 
-# 3. AJUSTE DEL MODELO Y SUPUESTOS
-${modelBlock}
+${analysisBlock}
 
-# 4. MEDIAS AJUSTADAS, LETRAS DE SIGNIFICANCIA Y GRÁFICO PUBLICABLE
-medias_aj <- emmeans(modelo, ~ ${factorTerm}, type = "response")
-letras <- cld(medias_aj, alpha = 0.05, Letters = letters, adjust = "tukey")
-tabla_resultados <- as.data.frame(letras)
-print(tabla_resultados)
-
-col_media <- intersect(c("emmean", "response", "prob", "rate"), names(tabla_resultados))[1]
-col_lcl   <- intersect(c("lower.CL", "asymp.LCL"), names(tabla_resultados))[1]
-col_ucl   <- intersect(c("upper.CL", "asymp.UCL"), names(tabla_resultados))[1]
-
-grafico <- ggplot(tabla_resultados, aes(x = ${f1}, y = .data[[col_media]])) +
-  geom_col(fill = "#1B5E4B", width = 0.58, alpha = 0.92) +
-  geom_errorbar(aes(ymin = .data[[col_lcl]], ymax = .data[[col_ucl]]), width = 0.2, linewidth = 0.7) +
-  geom_text(aes(y = .data[[col_ucl]], label = trimws(.group)), vjust = -0.5, fontface = "bold", size = 4) +
-  labs(
-    title = "Comparación de medias ajustadas (IC 95%)",
-    x = "${state.config.factor1Name || 'Tratamiento'}",
-    y = "${state.config.variablesY[0] ? `${state.config.variablesY[0].name} (${state.config.variablesY[0].unit})` : yMain}"
-  ) +
-  theme_classic(base_size = 13)
-
-print(grafico)
-ggsave("Grafico_${yMain}.png", grafico, width = 7, height = 5, dpi = 300)
-
-# 5. EXPORTAR TABLA A EXCEL
-write_xlsx(list(Medias_Ajustadas = tabla_resultados), "Resultados_${yMain}.xlsx")
+${plotBlock}
 `;
     }
 
     function generateRAuditScript() {
-      const fileName = getExcelDownloadFilename();
-      const f1 = sanitizeForR(state.config.factor1Name || 'tratamiento');
+      const f1 = sanitizeForR(state.config.factor1Name || (isObservational() ? 'grupo' : 'tratamiento'));
       return `# ==============================================================================
-# RStat · SCRIPT DE AUDITORÍA RÁPIDA DE EXCEL (5 SEGUNDOS)
-# Archivo: ${fileName}
+# RStat · SCRIPT DE AUDITORÍA RÁPIDA DE EXCEL (RSTUDIO)
 # ==============================================================================
 
-library(readxl)
-library(tidyverse)
+paquetes_necesarios <- c("readxl", "dplyr")
+for (pkg in paquetes_necesarios) {
+  if (!require(pkg, character.only = TRUE)) {
+    install.packages(pkg, dependencies = TRUE)
+    library(pkg, character.only = TRUE)
+  }
+}
 
-datos <- read_excel("${fileName}", sheet = "Datos")
+cat("Selecciona tu archivo Excel de RStat (.xlsx) para auditar...\\n")
+ruta_archivo <- file.choose()
+datos <- readxl::read_excel(ruta_archivo, sheet = "Datos")
 
 # 1. Estructura y tipos de columnas
 glimpse(datos)
@@ -1199,11 +1384,11 @@ glimpse(datos)
 # 2. Conteo de valores faltantes (NA) por columna
 print(sapply(datos, function(x) sum(is.na(x))))
 
-# 3. Balance de observaciones por tratamiento
-${isExperimentalActive() ? `datos %>% count(${f1}${hasTwoFactors() ? `, ${sanitizeForR(state.config.factor2Name || 'factor_b')}` : ''}) %>% print()` : 'nrow(datos)'}
+# 3. Balance de observaciones
+${comparesGroups() ? `datos %>% count(${f1}${hasTwoFactors() ? `, ${sanitizeForR(state.config.factor2Name || 'factor_b')}` : ''}) %>% print()` : 'cat("Total de filas:", nrow(datos), "\\n")'}
 
-# 4. Resumen estadístico rápido (detección de atípicos)
-summary(datos)
+# 4. Resumen estadístico rápido
+print(summary(datos))
 `;
     }
 
@@ -1297,19 +1482,22 @@ summary(datos)
       const fName = state.config[nameKey];
       const fCount = state.config[countKey];
       const levels = state.config[levelsKey];
+      const obsLabel = isObservational();
 
       return `
         <div class="bg-slate-50 border border-borderSubtle rounded-2xl p-5 space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
             <div class="md:col-span-7">
-              <label class="block text-sm font-bold text-navy mb-1">${isF1 ? 'Nombre del Factor 1 (Tratamiento)' : 'Nombre del Factor 2'}</label>
+              <label class="block text-sm font-bold text-navy mb-1">
+                ${isF1 ? (obsLabel ? 'Nombre del Grupo Natural 1 (ej. Sexo, Localidad)' : 'Nombre del Factor 1 (Tratamiento)') : 'Nombre del Factor / Grupo 2'}
+              </label>
               <input type="text" value="${escapeHtml(fName)}" oninput="updateConfig('${nameKey}', this.value)"
-                placeholder="${isF1 ? 'Ej. Tratamiento, Tipo de trampa, Dosis' : 'Ej. Variedad, Altura de trampa'}"
+                placeholder="${isF1 ? (obsLabel ? 'Ej. Sexo, Especie, Sitio' : 'Ej. Tratamiento, Tipo de trampa, Dosis') : 'Ej. Variedad, Altura de trampa'}"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-ink focus:outline-none focus:border-forest" />
             </div>
             <div class="md:col-span-5">
               <label class="block text-sm font-bold text-navy mb-1">¿Cuántos niveles tiene?</label>
-              <input type="number" min="1" max="30" value="${fCount}" oninput="updateFactorCount(${factorNum}, this.value)"
+              <input type="number" min="2" max="30" value="${fCount}" oninput="updateFactorCount(${factorNum}, this.value)"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-extrabold text-navy focus:outline-none focus:border-forest" />
             </div>
           </div>
@@ -1319,7 +1507,7 @@ summary(datos)
               <thead>
                 <tr class="bg-navy text-white text-xs uppercase tracking-wider">
                   <th class="px-3.5 py-2.5 w-14 text-center font-bold">No.</th>
-                  <th class="px-3.5 py-2.5 w-40 font-bold">Nivel / Código</th>
+                  <th class="px-3.5 py-2.5 w-40 font-bold">Código</th>
                   <th class="px-3.5 py-2.5 font-bold">Descripción detallada (para tesis / artículo)</th>
                 </tr>
               </thead>
@@ -1330,13 +1518,13 @@ summary(datos)
                     <td class="px-2.5 py-2">
                       <input type="text" value="${escapeHtml(lv.code)}"
                         oninput="updateFactorLevel(${factorNum}, ${idx}, 'code', this.value)"
-                        placeholder="${isF1 ? 'T' + idx : 'B' + idx}"
+                        placeholder="${isF1 ? (obsLabel ? 'G' + (idx + 1) : 'T' + idx) : 'B' + idx}"
                         class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-mono text-sm font-bold text-navy focus:outline-none focus:border-forest" />
                     </td>
                     <td class="px-2.5 py-2">
                       <input type="text" value="${escapeHtml(lv.desc)}"
                         oninput="updateFactorLevel(${factorNum}, ${idx}, 'desc', this.value)"
-                        placeholder="${idx === 0 && isF1 ? 'Ej. Testigo absoluto (sin aplicación)' : 'Ej. Dosis, tipo de trampa o compuesto evaluado'}"
+                        placeholder="${obsLabel ? 'Ej. Macho / Hembra o Localidad A' : 'Ej. Testigo o dosis evaluada'}"
                         class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-ink focus:outline-none focus:border-forest" />
                     </td>
                   </tr>
@@ -1349,7 +1537,7 @@ summary(datos)
     }
 
     /* =========================================================================
-       ACTUALIZACIÓN DE NAVEGACIÓN Y RENDERIZADO DE LOS 6 PASOS
+       RENDERIZADO DE NAVEGACIÓN Y PASOS (1 AL 6)
        ========================================================================= */
     function renderChrome() {
       const step = state.currentStep;
@@ -1406,27 +1594,31 @@ summary(datos)
       if (step === 1) {
         html += `
           <div class="space-y-8">
-            <!-- Datos opcionales del tesista -->
             <section class="bg-white border border-borderSubtle rounded-2xl p-6 shadow-sm">
               <h3 class="text-lg font-bold text-navy mb-1">📋 Datos del tesista (opcional)</h3>
-              <p class="text-sm text-slate-500 mb-4">Personalizan el nombre de tu archivo Excel (ej. <span class="font-mono text-navy">${getExcelDownloadFilename()}</span>) y la portada.</p>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <p class="text-sm text-slate-500 mb-4">Personalizan el archivo Excel (<span class="font-mono text-navy">${getExcelDownloadFilename()}</span>) y la ficha de envío.</p>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <label class="block text-sm font-bold text-slate-700 mb-1.5">Nombre completo</label>
                   <input type="text" value="${escapeHtml(state.student.name)}" oninput="updateStudent('name', this.value)"
-                    placeholder="Ej. María Fernanda López Ruiz"
-                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-base focus:outline-none focus:border-forest" />
+                    placeholder="Ej. Rafaela Gómez Cruz"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-forest" />
                 </div>
                 <div>
                   <label class="block text-sm font-bold text-slate-700 mb-1.5">Título tentativo de la tesis</label>
                   <input type="text" value="${escapeHtml(state.student.thesisTitle)}" oninput="updateStudent('thesisTitle', this.value)"
-                    placeholder="Ej. Eficiencia de trampas con feromona para S. frugiperda"
-                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-base focus:outline-none focus:border-forest" />
+                    placeholder="Ej. Dimorfismo sexual en Promecops leucothyrea"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-forest" />
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Institución</label>
+                  <input type="text" value="${escapeHtml(state.student.institution)}" oninput="updateStudent('institution', this.value)"
+                    placeholder="Ej. UNACH / ECOSUR"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-forest" />
                 </div>
               </div>
             </section>
 
-            <!-- Pregunta 1.1 -->
             <section class="space-y-3">
               <h3 class="text-lg font-bold text-navy">1.1 ¿Dónde se desarrolla tu investigación?</h3>
               ${renderOptionCards('q11_place', [
@@ -1435,8 +1627,8 @@ summary(datos)
                   icon: '🔬',
                   title: 'Laboratorio o cámara controlada',
                   subtitle: 'Condiciones uniformes de temperatura, luz y humedad.',
-                  examples: ['Bioensayos en túnel de viento', 'Electroantenografía (EAG)', 'Análisis de volátiles en GC-MS'],
-                  moreExamples: ['Morfometría de partes de insectos', 'Horario de llamado en cámara bioclimática', 'Tasa de liberación de feromona en laboratorio']
+                  examples: ['Bioensayos en túnel de viento', 'Electroantenografía (EAG)', 'Morfometría de insectos o análisis GC-MS'],
+                  moreExamples: ['Horario de llamado en cámara bioclimática', 'Tasa de liberación de feromona en laboratorio', 'Pruebas de toxicidad en cajas Petri']
                 },
                 {
                   value: 'invernadero',
@@ -1444,7 +1636,7 @@ summary(datos)
                   title: 'Invernadero o casa sombra',
                   subtitle: 'Ambiente parcialmente controlado en macetas o camas.',
                   examples: ['Dosis de fertilizante en macetas', 'Daño larval en plántulas de maíz', 'Respuesta de floración en cultivo'],
-                  moreExamples: ['Evaluación de sustratos en café o cacao', 'Eficiencia de bioinsumos en vivero', 'Germinación bajo distintos regímenes de riego']
+                  moreExamples: ['Evaluación de sustratos en café o cacao', 'Eficiencia de bioinsumos en vivero', 'Germinación bajo distintos riegos']
                 },
                 {
                   value: 'campo',
@@ -1452,32 +1644,39 @@ summary(datos)
                   title: 'Campo abierto / parcela / finca',
                   subtitle: 'Expuesto a pendiente, viento, sombra o fertilidad variable.',
                   examples: ['Trampeo de Spodoptera frugiperda con feromonas', 'Reducción de daño en cultivo de maíz', 'Eficiencia de distintos tipos de trampa'],
-                  moreExamples: ['Ensayos de confusión sexual en parcelas de 1 ha', 'Rendimiento de variedades de café en ladera', 'Control biológico en parcelas comerciales']
+                  moreExamples: ['Ensayos de confusión sexual en parcelas de 1 ha', 'Rendimiento de variedades en ladera', 'Control biológico en parcelas comerciales']
                 }
               ], 'lg:grid-cols-3')}
             </section>
 
-            <!-- Pregunta 1.2 -->
             <section class="space-y-3">
               <h3 class="text-lg font-bold text-navy">1.2 ¿Aplicas un tratamiento o estímulo diferente, o solo registras lo que ocurre?</h3>
               ${renderOptionCards('q12_approach', [
                 {
                   value: 'experimental',
                   icon: '🧪',
-                  title: 'Sí, aplico tratamientos o estímulos distintos (Experimental)',
-                  subtitle: 'Tú decides qué tratamiento o dosis recibe cada unidad.',
-                  examples: ['Comparar 3 tipos de trampa (Delta, Jackson, cono)', 'Aplicar 4 dosis distintas de fertilizante', 'Estimular antenas en EAG con distintas concentraciones'],
-                  moreExamples: ['Probar extractos botánicos contra larvas', 'Evaluar 2 variedades de maíz bajo diferente manejo', 'Comparar cebos de feromona comercial vs. experimental']
+                  title: 'Sí, aplico tratamientos distintos al azar (Experimental)',
+                  subtitle: 'Manipulas tratamientos y los asignas aleatoriamente a tus unidades.',
+                  examples: ['Comparar 3 tipos de trampa (Delta, Jackson, cono)', 'Aplicar 4 dosis distintas de fertilizante', 'Estimular antenas en EAG con concentraciones'],
+                  moreExamples: ['Probar extractos botánicos contra larvas', 'Evaluar 2 variedades bajo diferente manejo', 'Comparar cebos de feromona comercial vs. experimental']
+                },
+                {
+                  value: 'cuasi',
+                  icon: '🌾',
+                  title: 'Aplico tratamientos en grupos ya formados sin azar (Cuasi-experimental)',
+                  subtitle: 'Intervienes con un tratamiento, pero sobre parcelas o grupos ya establecidos.',
+                  examples: ['Aplicar confusión sexual en un rancho vs. rancho testigo', 'Evaluar manejo orgánico vs. convencional ya establecido', 'Comparar dos fincas con distinto control de plagas'],
+                  moreExamples: ['Intervención en dos comunidades agrícolas ya definidas', 'Evaluación antes y después en una misma parcela comercial', 'Comparar un lote tratado con uno vecino sin aleatorizar']
                 },
                 {
                   value: 'observacional',
                   icon: '👁️',
                   title: 'Solo mido o registro lo que ocurre sin intervenir (Observacional)',
-                  subtitle: 'Muestreas o caracterizas un fenómeno natural sin aplicar tratamientos.',
-                  examples: ['Caracterizar el horario natural de llamado de un insecto', 'Monitorear la presencia de plagas en distintas fincas', 'Medir dimensiones corporales de poblaciones silvestres'],
-                  moreExamples: ['Registrar diversidad de insectos en cafetales bajo sombra', 'Evaluar incidencia natural de enfermedades por altitud', 'Correlacionar temperatura ambiental con actividad de vuelo']
+                  subtitle: 'Comparas grupos naturales (ej. machos vs. hembras) o describes un fenómeno sin aplicar tratamientos.',
+                  examples: ['Dimorfismo sexual morfométrico (machos vs. hembras)', 'Monitorear presencia de plagas en distintas fincas', 'Caracterizar el horario natural de llamado de un insecto'],
+                  moreExamples: ['Comparar diversidad de insectos en cafetales bajo sombra', 'Evaluar incidencia natural de enfermedades por altitud', 'Correlacionar temperatura ambiental con actividad de vuelo']
                 }
-              ], 'sm:grid-cols-2')}
+              ], 'lg:grid-cols-3')}
             </section>
           </div>
         `;
@@ -1485,117 +1684,145 @@ summary(datos)
 
       // ============================ PASO 2 ============================
       if (step === 2) {
-        const isDisabled = !isExperimentalActive();
+        const obs = isObservational();
         html += `
           <div class="space-y-8">
-            ${isDisabled ? renderDisabledBanner('step2Factors', 'En estudios observacionales no se asignan tratamientos experimentales; si deseas evaluar grupos naturales como factores, puedes habilitar esta sección bajo tu criterio.') : ''}
+            <section class="space-y-3">
+              <h3 class="text-lg font-bold text-navy">
+                ${obs ? '2.1 Grupos naturales a comparar (ej. Sexo, Localidad, Especie, Fenología)' : '2.1 ¿Cuántos factores (tratamientos) cambias al mismo tiempo?'}
+              </h3>
+              ${obs ? `<p class="text-sm text-slate-600">En estudios observacionales puedes comparar grupos naturales (como <strong>Machos vs. Hembras</strong> o <strong>Localidades</strong>) o simplemente describir y correlacionar tus variables.</p>` : ''}
 
-            <div class="${isDisabled ? 'disabled-section' : ''} space-y-8">
-              <!-- Pregunta 2.1 -->
-              <section class="space-y-3">
-                <h3 class="text-lg font-bold text-navy">2.1 ¿Cuántos tipos de tratamientos o estímulos cambias al mismo tiempo?</h3>
-                ${renderOptionCards('q21_factors', [
-                  {
-                    value: '1',
-                    icon: '1️⃣',
-                    title: 'Uno solo (1 Factor)',
-                    subtitle: 'Evalúas un único conjunto de tratamientos o estímulos.',
-                    examples: ['Comparar únicamente 3 tipos de trampa para S. frugiperda', 'Evaluar solo 4 dosis de fertilizante en maíz', 'Probar 5 compuestos volátiles en EAG'],
-                    moreExamples: ['Comparar 4 variedades de frijol', 'Evaluar 3 concentraciones de un insecticida biológico', 'Comparar 2 tipos de difusor de feromona vs. testigo']
-                  },
-                  {
-                    value: '2',
-                    icon: '🔀',
-                    title: 'Combinas dos al mismo tiempo (Factorial A × B)',
-                    subtitle: 'Cruzas dos variables controladas para ver su efecto conjunto e interacción.',
-                    examples: ['3 tipos de trampa × 2 alturas de colocación', '2 compuestos volátiles × 4 concentraciones en EAG', '3 variedades de maíz × 2 niveles de fertilización'],
-                    moreExamples: ['2 tipos de cebo × 2 colores de trampa', '2 temperaturas de cámara × 3 edades del insecto', '2 sistemas de riego × 3 densidades de siembra']
-                  }
-                ], 'sm:grid-cols-2')}
-              </section>
+              ${renderOptionCards('q21_factors', obs ? [
+                {
+                  value: '0',
+                  icon: '📈',
+                  title: 'No comparo grupos (solo describir o correlacionar)',
+                  subtitle: 'Mides variables sobre una población sin dividirla en grupos de comparación.',
+                  examples: ['Correlacionar temperatura con capturas de insectos', 'Describir el tamaño promedio de una población', 'Caracterizar el perfil de volátiles en GC-MS'],
+                  moreExamples: ['Relacionar altitud con densidad de plaga', 'Estimar media e intervalo de confianza de floración', 'Correlacionar longitud corporal con fecundidad']
+                },
+                {
+                  value: '1',
+                  icon: '🦋',
+                  title: '1 grupo / factor natural',
+                  subtitle: 'Comparas las mediciones entre niveles de una característica natural.',
+                  examples: ['Sexo: Machos vs. Hembras (dimorfismo sexual)', 'Localidad: Finca A vs. Finca B vs. Finca C', 'Especie o estado fenológico de la planta'],
+                  moreExamples: ['Época del año: Secas vs. Lluvias', 'Estrato del árbol: Dosel vs. Sotobosque', 'Tipo de vegetación: Bosque vs. Cultivo']
+                },
+                {
+                  value: '2',
+                  icon: '🔀',
+                  title: '2 grupos / factores naturales combinados',
+                  subtitle: 'Evalúas dos clasificaciones naturales al mismo tiempo y su interacción.',
+                  examples: ['Sexo (M/H) × Localidad (Sitio 1/Sitio 2)', 'Especie de insecto × Época del año', 'Variedad silvestre × Altitud'],
+                  moreExamples: ['Sexo × Edad del insecto', 'Localidad × Tipo de manejo natural', 'Sustrato natural × Estrato foliar']
+                }
+              ] : [
+                {
+                  value: '1',
+                  icon: '1️⃣',
+                  title: '1 Factor (Tratamiento)',
+                  subtitle: 'Evalúas un único conjunto de tratamientos o estímulos.',
+                  examples: ['Comparar 3 tipos de trampa para S. frugiperda', 'Evaluar 4 dosis de fertilizante en maíz', 'Probar 5 compuestos volátiles en EAG'],
+                  moreExamples: ['Comparar 4 variedades de frijol', 'Evaluar 3 concentraciones de un bioinsecticida', 'Comparar difusor de feromona vs. testigo']
+                },
+                {
+                  value: '2',
+                  icon: '🔀',
+                  title: '2 Factores combinados (Factorial A × B)',
+                  subtitle: 'Cruzas dos variables controladas para evaluar su efecto conjunto e interacción.',
+                  examples: ['3 tipos de trampa × 2 alturas de colocación', '2 compuestos volátiles × 4 concentraciones en EAG', '3 variedades de maíz × 2 niveles de fertilización'],
+                  moreExamples: ['2 tipos de cebo × 2 colores de trampa', '2 temperaturas × 3 edades del insecto', '2 sistemas de riego × 3 densidades de siembra']
+                }
+              ], obs ? 'lg:grid-cols-3' : 'sm:grid-cols-2')}
+            </section>
 
-              <!-- CAPTURA INLINE DE FACTORES Y TABLA -->
+            ${comparesGroups() ? `
               <section class="bg-white border border-borderSubtle rounded-2xl p-6 shadow-sm space-y-5">
                 <div>
                   <span class="text-xs font-extrabold uppercase tracking-wider text-forest">Construcción en vivo de tu plantilla Excel</span>
-                  <h3 class="text-lg font-bold text-navy mt-0.5">📋 Anota tus factores, niveles y descripciones</h3>
-                  <p class="text-sm text-slate-600">Esta tabla se incluirá automáticamente en tu metodología y en la hoja <strong>Diccionario</strong> de tu Excel.</p>
+                  <h3 class="text-lg font-bold text-navy mt-0.5">📋 Anota tus ${obs ? 'grupos naturales' : 'factores'}, niveles y descripciones</h3>
+                  <p class="text-sm text-slate-600">Esta tabla se incluirá automáticamente en tu metodología y en la hoja <strong>Diccionario</strong> del Excel.</p>
                 </div>
                 ${renderInlineFactorEditor(1)}
                 ${hasTwoFactors() ? renderInlineFactorEditor(2) : ''}
               </section>
 
-              <!-- Pregunta 2.2 -->
-              <section class="space-y-3">
-                <h3 class="text-lg font-bold text-navy">2.2 ¿Qué clase de tratamientos o estímulos comparas?</h3>
-                ${renderOptionCards('q22_xtype', [
-                  {
-                    value: 'categorica',
-                    icon: '🏷️',
-                    title: 'Categorías, nombres o tipos distintos',
-                    subtitle: 'Grupos cualitativos que se comparan entre sí o contra un testigo.',
-                    examples: ['Tipo de trampa (Delta, Jackson, cono)', 'Variedad de maíz o híbrido comercial', 'Compuesto químico evaluado en túnel de viento'],
-                    moreExamples: ['Color de trampa (amarilla, azul, blanca)', 'Tipo de sustrato (tierra, composta, fibra de coco)', 'Especie de enemigo natural liberado']
-                  },
-                  {
-                    value: 'cuantitativa',
-                    icon: '📈',
-                    title: 'Cantidades o dosis numéricas en orden',
-                    subtitle: 'Niveles numéricos crecientes para estimar una curva de respuesta.',
-                    examples: ['Dosis de fertilizante: 0, 50, 100 y 150 kg/ha', 'Concentraciones en EAG: 0.1, 1, 10 y 100 ng', 'Densidad de difusores por hectárea: 200, 400, 600'],
-                    moreExamples: ['Temperaturas de incubación: 18, 22, 26 y 30 °C', 'Horas de exposición a un bioinsecticida: 12, 24, 48 h', 'Láminas de riego aplicadas en milímetros']
-                  }
-                ], 'sm:grid-cols-2')}
-              </section>
-            </div>
+              ${!obs ? `
+                <section class="space-y-3">
+                  <h3 class="text-lg font-bold text-navy">2.2 ¿Qué clase de tratamientos o estímulos comparas?</h3>
+                  ${renderOptionCards('q22_xtype', [
+                    {
+                      value: 'categorica',
+                      icon: '🏷️',
+                      title: 'Categorías, nombres o tipos distintos',
+                      subtitle: 'Grupos cualitativos que se comparan entre sí o contra un testigo.',
+                      examples: ['Tipo de trampa (Delta, Jackson, cono)', 'Variedad de maíz o híbrido comercial', 'Compuesto químico evaluado en túnel de viento'],
+                      moreExamples: ['Color de trampa (amarilla, azul, blanca)', 'Tipo de sustrato (tierra, composta, fibra)', 'Especie de enemigo natural liberado']
+                    },
+                    {
+                      value: 'cuantitativa',
+                      icon: '📈',
+                      title: 'Cantidades o dosis numéricas en orden',
+                      subtitle: 'Niveles numéricos crecientes para estimar una curva de respuesta.',
+                      examples: ['Dosis de fertilizante: 0, 50, 100 y 150 kg/ha', 'Concentraciones en EAG: 0.1, 1, 10 y 100 ng', 'Densidad de difusores por hectárea: 200, 400, 600'],
+                      moreExamples: ['Temperaturas de incubación: 18, 22, 26 y 30 °C', 'Horas de exposición: 12, 24, 48 h', 'Láminas de riego en milímetros']
+                    }
+                  ], 'sm:grid-cols-2')}
+                </section>
+              ` : ''}
+            ` : ''}
           </div>
         `;
       }
 
       // ============================ PASO 3 ============================
       if (step === 3) {
+        const obs = isObservational();
         const blocksDisabled = !isBlocksSectionApplicable();
-        const timeDisabled = !isRepeatedMeasuresActive();
+        const timeDisabled = !isThreePlusRepeated();
         const reps = parseInt(state.answers.q33_reps, 10) || 1;
 
         html += `
           <div class="space-y-8">
-            <!-- Pregunta 3.1: Bloques -->
             <section class="space-y-3">
-              <h3 class="text-lg font-bold text-navy">3.1 Condiciones del terreno, invernadero o lote (Bloques)</h3>
-              ${blocksDisabled ? renderDisabledBanner('q31Blocks', 'En laboratorio controlado el ambiente suele ser homogéneo y se usa DCA; habilítala solo si tienes lotes, días o cámaras distintas como bloques.') : ''}
+              <h3 class="text-lg font-bold text-navy">3.1 Condiciones del sitio y bloques</h3>
+              ${blocksDisabled ? renderDisabledBanner('q31Blocks', obs
+                ? 'En estudios observacionales no se asignan bloques experimentales aleatorizados; habilítala solo si estratificaste formalmente por bloques.'
+                : 'En laboratorio controlado el ambiente suele ser homogéneo (DCA); habilítala solo si trabajas en lotes, días o cámaras distintas como bloques.') : ''}
               <div class="${blocksDisabled ? 'disabled-section' : ''} space-y-4">
                 ${renderOptionCards('q31_blocks', [
                   {
                     value: 'dca',
                     icon: '🟦',
-                    title: 'Totalmente homogéneo (DCA)',
-                    subtitle: 'No hay gradientes visibles; las unidades se sortean libremente.',
-                    examples: ['Cámara bioclimática uniforme', 'Terreno completamente plano y parejo', 'Bioensayo con insectos de la misma cohorte'],
-                    moreExamples: ['Mesa de laboratorio con iluminación uniforme', 'Sustrato mezclado de un solo lote', 'Ensayo en invernadero con clima automatizado']
+                    title: 'Sitio homogéneo (DCA)',
+                    subtitle: 'No hay gradientes visibles; las unidades se asignan libremente.',
+                    examples: ['Cámara bioclimática uniforme', 'Terreno completamente plano y parejo', 'Insectos de la misma cohorte'],
+                    moreExamples: ['Mesa de laboratorio con luz uniforme', 'Sustrato mezclado de un solo lote', 'Invernadero con clima automatizado']
                   },
                   {
                     value: 'dbca',
                     icon: '🪜',
-                    title: 'Hay 1 fuente de variación o gradiente (DBCA)',
+                    title: '1 fuente de variación (DBCA / Bloques)',
                     subtitle: 'Agrupas tus tratamientos en bloques para controlar pendiente, sombra o lotes.',
-                    examples: ['Parcela con pendiente o gradiente de fertilidad', '4 bloques de 1 ha en ensayo de confusión sexual', 'Bioensayos repetidos en 4 días o lotes distintos'],
-                    moreExamples: ['Invernadero con más sol de un lado que del otro', 'Árboles agrupados por tamaño o edad', 'Parcelas cercanas a un borde de bosque']
+                    examples: ['Parcela con pendiente o fertilidad variable', '4 bloques de 1 ha en confusión sexual', 'Bioensayos repetidos en 4 días distintos'],
+                    moreExamples: ['Invernadero con más sol de un lado', 'Árboles agrupados por tamaño o edad', 'Parcelas cercanas a un borde de bosque']
                   },
                   {
                     value: 'dcl',
                     icon: '🏁',
-                    title: 'Hay 2 fuentes de variación perpendiculares (Cuadrado Latino)',
+                    title: '2 fuentes perpendiculares (Cuadrado Latino)',
                     subtitle: 'Controlas dos gradientes simultáneos (filas y columnas).',
-                    examples: ['Terreno con pendiente (N-S) y viento dominante (E-O)', 'Rotación de trampas en posiciones y fechas', 'Gradiente de humedad + gradiente de sombra'],
-                    moreExamples: ['Ensayos de alimentación animal (animal × periodo)', 'Parcelas con riego lateral y pendiente cruzada', 'Evaluación de trampas rotando posición cada semana']
+                    examples: ['Pendiente (N-S) + viento dominante (E-O)', 'Rotación de trampas en posiciones y fechas', 'Gradiente de humedad + sombra'],
+                    moreExamples: ['Ensayos de alimentación (animal × periodo)', 'Parcelas con riego lateral y pendiente', 'Rotación semanal de posiciones de trampeo']
                   }
                 ], 'lg:grid-cols-3')}
 
                 ${usesBlocks() ? `
                   <div class="bg-white border border-borderSubtle rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <label class="block text-sm font-bold text-navy">¿Cuántos bloques tienes en tu experimento?</label>
+                      <label class="block text-sm font-bold text-navy">¿Cuántos bloques tienes?</label>
                       <p class="text-xs text-slate-500">Cada bloque contiene una repetición completa de todos los tratamientos.</p>
                     </div>
                     <input type="number" min="2" max="50" value="${state.config.numBlocks}" oninput="updateConfig('numBlocks', this.value)"
@@ -1605,25 +1832,28 @@ summary(datos)
               </div>
             </section>
 
-            <!-- Pregunta 3.2: UE vs UO -->
             <section class="space-y-3">
-              <h3 class="text-lg font-bold text-navy">3.2 ¿Dónde aplicas el tratamiento y sobre qué tomas la medición?</h3>
+              <h3 class="text-lg font-bold text-navy">3.2 ${obs ? 'Unidad de Observación / Individuo' : 'Unidad Experimental vs. Unidad de Observación'}</h3>
               ${renderOptionCards('q32_unit', [
                 {
                   value: 'coinciden',
                   icon: '🎯',
-                  title: 'Coinciden en la misma unidad (UE = UO)',
-                  subtitle: 'Aplicas el tratamiento a una unidad y mides directamente esa misma unidad.',
-                  examples: ['Colocas 1 cebo en 1 trampa y cuentas las capturas de esa trampa', 'Estimulas 1 antena en EAG y registras su señal', 'Aplicas fertilizante a 1 maceta y mides esa planta'],
-                  moreExamples: ['Evalúas 1 insecto individual en túnel de viento', 'Mides 1 muestra de volátiles por frasco en GC-MS', 'Cuentas flores en cada planta tratada individualmente']
+                  title: 'Coinciden en la misma unidad',
+                  subtitle: obs
+                    ? 'Cada individuo o muestra recolectada es una unidad de observación independiente.'
+                    : 'Aplicas el tratamiento a una unidad y mides directamente esa misma unidad.',
+                  examples: obs
+                    ? ['Mides la longitud corporal de 50 machos y 50 hembras independientes', 'Cuentas insectos en cada trampa de monitoreo', 'Registras el horario de llamado de cada hembra individual']
+                    : ['Colocas 1 cebo en 1 trampa y cuentas capturas de esa trampa', 'Estimulas 1 antena en EAG y registras su señal', 'Aplicas fertilizante a 1 maceta y mides esa planta'],
+                  moreExamples: ['Evalúas 1 insecto individual en túnel de viento', 'Mides 1 muestra de volátiles por frasco en GC-MS', 'Cuentas flores en cada planta individual']
                 },
                 {
                   value: 'submuestreo',
                   icon: '🌿',
-                  title: 'Aplicas a un área/grupo grande y mides varios individuos adentro (Submuestreo)',
-                  subtitle: 'El tratamiento se aplica a una parcela o jaula y mides varias plantas o insectos dentro.',
-                  examples: ['Fertilizas 1 parcela de maíz y mides 10 plantas adentro', 'Colocas difusores en 1 ha y evalúas 20 mazorcas', 'Tratas 1 jaula con 30 larvas y mides 10 al azar'],
-                  moreExamples: ['Fumigas 1 árbol y revisas 15 frutos del mismo árbol', 'Aplicas riego a 1 surco y mides 5 plantas del surco', 'Evalúas daño en 8 hojas tomadas de la misma planta']
+                  title: 'Aplico/muestreo en un grupo grande y mido varios individuos adentro (Submuestreo)',
+                  subtitle: 'Mides múltiples plantas, frutos o insectos dentro de una misma parcela o grupo.',
+                  examples: ['Fertilizas 1 parcela de maíz y mides 10 plantas adentro', 'Colocas difusores en 1 ha y evalúas 20 mazorcas', 'Recolectas 10 hojas del mismo árbol'],
+                  moreExamples: ['Fumigas 1 árbol y revisas 15 frutos del mismo árbol', 'Tratas 1 jaula con 30 larvas y mides 10 al azar', 'Aplicas riego a 1 surco y mides 5 plantas']
                 }
               ], 'sm:grid-cols-2')}
 
@@ -1631,10 +1861,10 @@ summary(datos)
                 <div class="bg-brickSoft border border-red-200 rounded-2xl p-5 space-y-3">
                   <div class="text-sm text-brickRed">
                     <strong class="block font-bold">⚠️ Alerta pedagógica: Cuidado con la pseudorreplicación</strong>
-                    <span>Medir varios individuos dentro de una misma parcela tratada NO aumenta tus repeticiones verdaderas. RStat agregará una columna <code class="font-mono bg-white/80 px-1 rounded">submuestra</code> a tu Excel para modelarlas correctamente.</span>
+                    <span>Medir varios individuos dentro de una misma unidad NO aumenta tus repeticiones verdaderas. RStat agregará la columna <code class="font-mono bg-white/80 px-1 rounded">submuestra</code> a tu Excel.</span>
                   </div>
                   <div class="flex items-center gap-3 pt-1">
-                    <label class="text-sm font-bold text-navy">Submuestras por unidad experimental:</label>
+                    <label class="text-sm font-bold text-navy">Submuestras por unidad:</label>
                     <input type="number" min="2" max="50" value="${state.config.numSubsamples}" oninput="updateConfig('numSubsamples', this.value)"
                       class="w-24 px-3 py-1.5 rounded-xl border border-red-300 bg-white font-extrabold text-navy focus:outline-none" />
                   </div>
@@ -1642,67 +1872,72 @@ summary(datos)
               ` : ''}
             </section>
 
-            <!-- Pregunta 3.3: Repeticiones verdaderas -->
             <section class="bg-white border border-borderSubtle rounded-2xl p-6 shadow-sm space-y-3">
-              <h3 class="text-lg font-bold text-navy">3.3 ¿Cuántas repeticiones verdaderas tienes por cada tratamiento?</h3>
-              <p class="text-sm text-slate-600"><strong>Ejemplo práctico:</strong> 4 trampas distintas con el mismo cebo = <strong>4 repeticiones</strong>. Medir 10 hojas de una misma planta <strong>NO</strong> son 10 repeticiones.</p>
+              <h3 class="text-lg font-bold text-navy">3.3 Repeticiones verdaderas (r) por ${obs ? 'grupo' : 'tratamiento'}</h3>
+              <p class="text-sm text-slate-600"><strong>Ejemplo:</strong> ${obs ? '50 machos y 50 hembras = <strong>50</strong> individuos por grupo.' : '4 trampas distintas con el mismo cebo = <strong>4</strong> repeticiones verdaderas.'}</p>
               <div class="flex items-center gap-3 pt-1">
-                <input type="number" min="1" max="100" value="${state.answers.q33_reps}" oninput="updateReps(this.value)"
+                <input type="number" min="1" max="500" value="${state.answers.q33_reps}" oninput="updateReps(this.value)"
                   class="w-28 px-4 py-2.5 rounded-xl border border-slate-300 text-xl font-extrabold text-navy focus:outline-none focus:border-forest" />
-                <span class="text-base font-medium text-slate-600">repeticiones verdaderas</span>
+                <span class="text-base font-medium text-slate-600">${obs ? 'individuos / unidades por grupo' : 'repeticiones verdaderas'}</span>
               </div>
               ${reps < 3 ? `
                 <div class="bg-brickSoft border border-red-200 rounded-xl p-3.5 text-sm text-brickRed font-medium">
-                  ⚠️ Con menos de 3 repeticiones verdaderas tu ensayo tendrá muy baja potencia estadística para detectar diferencias reales.
+                  ⚠️ Con menos de 3 repeticiones verdaderas tu estudio tendrá muy baja potencia estadística.
                 </div>
               ` : ''}
             </section>
 
-            <!-- Pregunta 3.4: Medidas repetidas -->
             <section class="space-y-3">
-              <h3 class="text-lg font-bold text-navy">3.4 ¿Vuelves a medir la misma unidad varias veces en el tiempo?</h3>
+              <h3 class="text-lg font-bold text-navy">3.4 Mediciones repetidas en el tiempo</h3>
               ${renderOptionCards('q34_repeated', [
                 {
                   value: 'no',
                   icon: '📌',
-                  title: 'No, solo realizo una medición final',
-                  subtitle: 'Cada unidad se mide una única vez (o es muestreo destructivo).',
-                  examples: ['Peso final del grano al momento de la cosecha', 'Longitud de la tibia o alas de un insecto adulto', 'Tiempo total de vuelo en una sola prueba de túnel'],
-                  moreExamples: ['Biomasa seca final de plántulas en maceta', 'Mortalidad final a las 72 horas', 'Contenido final de aceite o azúcar en frutos']
+                  title: 'No, solo una medición final',
+                  subtitle: 'Cada individuo o unidad se mide una sola vez (o muestreo destructivo).',
+                  examples: ['Morfometría de gorgojos adultos (longitud y ancho)', 'Peso final del grano en cosecha', 'Duración de vuelo en una sola prueba'],
+                  moreExamples: ['Biomasa seca final de plántulas', 'Mortalidad final a las 72 horas', 'Contenido de azúcar en frutos cosechados']
                 },
                 {
-                  value: 'si',
+                  value: 'dos',
+                  icon: '⚖️',
+                  title: 'Sí, 2 veces (antes y después · Datos pareados)',
+                  subtitle: 'Mides el mismo individuo o parcela antes y después de una intervención o evento.',
+                  examples: ['Peso de la misma planta antes y después de fertilizar', 'Infestación en la misma parcela antes y después de aplicar', 'Respuesta de la misma antena antes y después del estímulo'],
+                  moreExamples: ['Altura inicial vs. altura final de la misma plántula', 'Captura previa vs. captura posterior en el mismo sitio', 'Contenido de clorofila antes y después de riego']
+                },
+                {
+                  value: 'tres_mas',
                   icon: '⏱️',
-                  title: 'Sí, mediciones repetidas en el tiempo',
-                  subtitle: 'Mides el mismo individuo, planta o punto de trampeo en varias fechas. (Nota: renovar cebos o feromonas en el mismo sitio sigue siendo medidas repetidas).',
-                  examples: ['Revisar semanalmente las mismas trampas de S. frugiperda', 'Medir altura y floración de las mismas plantas cada 15 días', 'Registrar liberación de feromona de la misma hembra cada hora'],
-                  moreExamples: ['Evaluar avance del daño foliar en las mismas parcelas', 'Medir respuesta de la misma antena a lo largo del tiempo', 'Contar frutos cuajados mes con mes en el mismo árbol']
+                  title: 'Sí, 3 o más veces (Seguimiento temporal)',
+                  subtitle: 'Mides el mismo punto o individuo en varias fechas. (Nota: renovar cebos o feromonas en el mismo punto sigue siendo medidas repetidas).',
+                  examples: ['Revisar semanalmente las mismas trampas de S. frugiperda', 'Seguir crecimiento y floración cada 15 días', 'Medir liberación de feromona de la misma hembra cada hora'],
+                  moreExamples: ['Evaluar avance del daño foliar mes con mes', 'Registrar temperatura o humedad en el mismo punto', 'Contar frutos cuajados semanalmente en el mismo árbol']
                 }
-              ], 'sm:grid-cols-2')}
+              ], 'lg:grid-cols-3')}
             </section>
 
-            <!-- Pregunta 3.5: Intervalos y fechas (condicional tenue) -->
             <section class="space-y-3">
               <h3 class="text-lg font-bold text-navy">3.5 Intervalos de medición y etiquetas de tiempo</h3>
-              ${timeDisabled ? renderDisabledBanner('q35Time', 'Esta sección solo aplica cuando mides la misma unidad varias veces en el tiempo. Puedes habilitarla si deseas incluir una columna de fechas en tu Excel.') : ''}
+              ${timeDisabled ? renderDisabledBanner('q35Time', 'Esta sección aplica únicamente cuando realizas 3 o más mediciones repetidas en el tiempo.') : ''}
               <div class="${timeDisabled ? 'disabled-section' : ''} space-y-4">
                 ${renderOptionCards('q35_intervals', [
                   {
                     value: 'iguales',
                     icon: '📅',
                     title: 'Intervalos iguales',
-                    subtitle: 'Revisas siempre cada cierto número fijo de días o horas (ej. cada 7 días, cada 15 días).'
+                    subtitle: 'Revisas siempre cada número fijo de días u horas (ej. cada 7 o 14 días). Estructura AR1.'
                   },
                   {
                     value: 'irregulares',
                     icon: '🗓️',
                     title: 'Intervalos irregulares',
-                    subtitle: 'Las fechas varían por clima o logística (ej. día 7, día 16, día 28). En R se sugerirá estructura corCAR1 / offset.'
+                    subtitle: 'Los días entre revisiones varían por clima o logística. Se advertirá uso de corCAR1 y offset por días de exposición.'
                   }
                 ], 'sm:grid-cols-2')}
 
                 <div class="bg-white border border-borderSubtle rounded-2xl p-5">
-                  <label class="block text-sm font-bold text-navy mb-1">Etiquetas de fechas o tiempos para tu Excel (separadas por coma)</label>
+                  <label class="block text-sm font-bold text-navy mb-1">Etiquetas de fechas o tiempos para el Excel (separadas por coma)</label>
                   <input type="text" value="${escapeHtml(state.config.timeLabels)}" oninput="updateConfig('timeLabels', this.value)"
                     placeholder="Ej. Sem1, Sem2, Sem3, Sem4"
                     class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-base focus:outline-none focus:border-forest" />
@@ -1718,62 +1953,53 @@ summary(datos)
         const zerosDisabled = !isZerosApplicable();
         html += `
           <div class="space-y-8">
-            <!-- Pregunta 4.1 -->
             <section class="space-y-3">
-              <h3 class="text-lg font-bold text-navy">4.1 ¿Qué tipo de dato anotas en tu libreta al medir?</h3>
+              <h3 class="text-lg font-bold text-navy">4.1 Tipo de dato principal que anotas al medir (Y)</h3>
               ${renderOptionCards('q41_ytype', [
                 {
                   value: 'continua',
                   icon: '📏',
                   title: 'Medida con regla, báscula, equipo o cronómetro (Continua)',
-                  examples: ['Altura de planta (cm) o rendimiento (kg/ha)', 'Amplitud de señal en EAG (mV) o tasa en GC-MS (ng/h)', 'Duración de vuelo en túnel de viento (seg/min)'],
-                  moreExamples: ['Morfometría de alas o antenas (mm)', 'Duración del llamado sexual (minutos)', 'Peso seco de biomasa vegetal (g)']
+                  examples: ['Longitud y ancho corporal/rostro en insectos (mm)', 'Altura de planta (cm), señal en EAG (mV) o GC-MS (ng/h)', 'Duración de vuelo en túnel de viento (seg/min)'],
+                  moreExamples: ['Rendimiento de grano (kg/ha)', 'Duración del llamado sexual (min)', 'Peso seco de biomasa (g)']
                 },
                 {
                   value: 'conteo',
                   icon: '🦋',
                   title: 'Conteo de individuos o eventos enteros (Conteo)',
                   examples: ['Adultos de Spodoptera frugiperda por trampa', 'Número de flores o frutos por planta', 'Cantidad de larvas encontradas por mazorca'],
-                  moreExamples: ['Número de huevos puestos por hembra', 'Cantidad de hojas con daño por planta', 'Número de visitas de polinizadores por hora']
+                  moreExamples: ['Número de huevos puestos por hembra', 'Cantidad de hojas con daño', 'Visitas de polinizadores por hora']
                 },
                 {
                   value: 'proporcion',
                   icon: '📊',
                   title: 'Porcentaje o fracción respecto a un total (Proporción)',
                   examples: ['% de reducción de daño foliar en maíz', 'Insectos que responden en túnel de viento de un total', '% de semillas germinadas de 50 evaluadas'],
-                  moreExamples: ['% de mortalidad larval en bioensayo', '% de cobertura vegetal en parcela', '% de frutos sanos respecto al total cosechado']
+                  moreExamples: ['% de mortalidad larval en bioensayo', '% de cobertura vegetal', '% de frutos sanos cosechados']
                 },
                 {
                   value: 'binaria',
                   icon: '✅',
-                  title: 'Respuesta de dos opciones: Sí/No, Vivo/Muerto (Binaria)',
-                  examples: ['Aterrizaje exitoso en la fuente de olor (Sí/No)', 'Presencia o ausencia de plaga en la planta', 'Insecto vivo o muerto al finalizar bioensayo'],
-                  moreExamples: ['Planta con floración activa (Sí/No)', 'Hembra emite llamado sexual (Sí/No)', 'Fruto barrenado vs. fruto sano']
+                  title: 'Dos opciones excluyentes: Sí/No, Vivo/Muerto (Binaria)',
+                  examples: ['Aterrizaje exitoso en la fuente de olor (Sí/No)', 'Presencia o ausencia de plaga', 'Insecto vivo o muerto al finalizar'],
+                  moreExamples: ['Planta con floración activa (Sí/No)', 'Hembra emite llamado sexual (Sí/No)', 'Fruto barrenado vs. sano']
                 },
                 {
                   value: 'ordinal',
                   icon: '📈',
-                  title: 'Calificación en escala de niveles (Ordinal)',
-                  examples: ['Escala de daño foliar de Davis en maíz (1 a 9)', 'Grados de severidad de enfermedad (0 = sano a 5 = severo)', 'Intensidad de vigor de plántula (bajo, medio, alto)'],
-                  moreExamples: ['Escala de madurez de frutos (1 a 4)', 'Nivel de infestación por categoría (nulo, leve, fuerte)', 'Calidad visual comercial (1 a 5 estrellas)']
-                },
-                {
-                  value: 'circular',
-                  icon: '🕒',
-                  title: 'Horario o momento de ocurrencia (Temporal / Circular)',
-                  examples: ['Hora de inicio del llamado sexual en escotofase (ej. 22:30 h)', 'Hora pico de captura de machos en campo', 'Momento del día de mayor apertura floral'],
-                  moreExamples: ['Hora de emergencia de adultos', 'Dirección de orientación del vuelo en grados (0°–360°)', 'Horario de mayor actividad de forrajeo']
+                  title: 'Escala de niveles o categorías ordenadas (Ordinal)',
+                  examples: ['Escala de daño foliar de Davis en maíz (1 a 9)', 'Grados de severidad (0 = sano a 5 = severo)', 'Vigor de plántula (bajo, medio, alto)'],
+                  moreExamples: ['Escala de madurez de frutos (1 a 4)', 'Nivel de infestación (nulo, leve, fuerte)', 'Calidad visual comercial (1 a 5)']
                 }
               ], 'md:grid-cols-2')}
             </section>
 
-            <!-- CAPTURA INLINE DE VARIABLES DE RESPUESTA (Y) -->
             <section class="bg-white border border-borderSubtle rounded-2xl p-6 shadow-sm space-y-4">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <span class="text-xs font-extrabold uppercase tracking-wider text-forest">Columnas amarillas de tu Excel</span>
-                  <h3 class="text-lg font-bold text-navy mt-0.5">📋 Anota tus variables de respuesta (Y)</h3>
-                  <p class="text-sm text-slate-600">Se sanitizan automáticamente para que RStudio las lea sin errores.</p>
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-forest">Columnas amarillas del Excel</span>
+                  <h3 class="text-lg font-bold text-navy mt-0.5">📋 Variables de respuesta (Y)</h3>
+                  <p class="text-sm text-slate-600">Se sanitizan automáticamente para RStudio.</p>
                 </div>
                 <button type="button" onclick="addVariableY()" class="px-4 py-2 rounded-xl bg-forest text-white text-xs font-bold hover:bg-forestMid shrink-0">
                   + Agregar variable
@@ -1787,12 +2013,12 @@ summary(datos)
                     <div class="grid grid-cols-12 gap-2.5 items-center bg-slate-50 p-3 rounded-xl border border-borderSubtle">
                       <div class="col-span-5">
                         <input type="text" value="${escapeHtml(v.name)}" oninput="updateVarY(${idx}, 'name', this.value)"
-                          placeholder="Nombre (ej. Capturas S. frugiperda)"
+                          placeholder="Ej. Longitud corporal"
                           class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white font-semibold focus:outline-none focus:border-forest" />
                       </div>
                       <div class="col-span-3">
                         <input type="text" value="${escapeHtml(v.unit)}" oninput="updateVarY(${idx}, 'unit', this.value)"
-                          placeholder="Unidad (cm)"
+                          placeholder="Unidad (mm)"
                           class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-forest" />
                       </div>
                       <div class="col-span-3 font-mono text-xs text-slate-600 truncate" title="${clean}">→ ${clean}</div>
@@ -1805,39 +2031,28 @@ summary(datos)
               </div>
             </section>
 
-            <!-- Pregunta 4.2: Exceso de ceros (condicional tenue) -->
             <section class="space-y-3">
-              <h3 class="text-lg font-bold text-navy">4.2 ¿Esperas muchos ceros en tus registros?</h3>
-              ${zerosDisabled ? renderDisabledBanner('q42Zeros', 'El exceso de ceros (Zero-Inflation) suele ser relevante únicamente en conteos o proporciones. Puedes habilitar esta pregunta si tu variable continua también tiene muchos ceros reales.') : ''}
+              <h3 class="text-lg font-bold text-navy">4.2 ¿Esperas un exceso de ceros en tus registros?</h3>
+              ${zerosDisabled ? renderDisabledBanner('q42Zeros', 'El exceso de ceros (Zero-Inflation) aplica principalmente a conteos o proporciones. Habilítala solo si tu variable continua tiene muchos ceros reales.') : ''}
               <div class="${zerosDisabled ? 'disabled-section' : ''}">
                 ${renderOptionCards('q42_zeros', [
-                  {
-                    value: 'no',
-                    icon: '🔢',
-                    title: 'No, la mayoría de mis registros son mayores a cero',
-                    subtitle: 'Los ceros son esporádicos o poco frecuentes.'
-                  },
-                  {
-                    value: 'si',
-                    icon: '0️⃣',
-                    title: 'Sí, espero muchos ceros (ej. trampas con 0 capturas en confusión sexual)',
-                    subtitle: 'Activa la recomendación de modelos Cero-Inflados (ZINB / Hurdle).'
-                  }
-                ], 'sm:grid-cols-2')}
+                  { value: 'no', icon: '🔢', title: 'No', subtitle: 'La mayoría de mis registros son mayores a cero.' },
+                  { value: 'si', icon: '0️⃣', title: 'Sí, muchos ceros', subtitle: 'Ej. trampas con 0 capturas en confusión sexual (activa ZIP/ZINB).' },
+                  { value: 'nose', icon: '❓', title: 'No lo sé', subtitle: 'Se verificará al inspeccionar los residuos simulados en R.' }
+                ], 'sm:grid-cols-3')}
               </div>
             </section>
 
-            <!-- CAMPO LIBRE INTERPRETADO POR IA -->
             <section class="bg-white border-2 border-navy/15 rounded-2xl p-6 shadow-sm space-y-3">
               <div class="flex items-center gap-2.5">
                 <span class="text-2xl">🤖</span>
                 <div>
-                  <h3 class="text-lg font-bold text-navy">Notas adicionales para interpretación por IA (opcional)</h3>
-                  <p class="text-sm text-slate-600">¿Hay algún detalle especial de tu experimento que no apareció en el cuestionario? Escríbelo aquí y nuestra IA lo analizará en el siguiente paso para complementar tu recomendación estadística.</p>
+                  <h3 class="text-lg font-bold text-navy">4.3 Notas adicionales del proyecto (opcional)</h3>
+                  <p class="text-sm text-slate-600">Describe cualquier particularidad de tu estudio para recibir una recomendación complementaria en el Paso 5.</p>
                 </div>
               </div>
               <textarea rows="4" oninput="updateAnswerText('q4_notes', this.value)"
-                placeholder="Ej. Tengo 4 trampas testigo a 100 metros fuera de las parcelas con feromona de confusión sexual, y por lluvias a veces reviso cada 7 días y otras cada 10 días..."
+                placeholder="Ej. Se midieron 50 machos y 50 hembras de Promecops leucothyrea en laboratorio para evaluar dimorfismo sexual..."
                 class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base text-ink focus:outline-none focus:border-forest leading-relaxed">${escapeHtml(state.answers.q4_notes)}</textarea>
             </section>
           </div>
@@ -1856,10 +2071,9 @@ summary(datos)
 
         html += `
           <div class="space-y-8">
-            <!-- 1. TARJETAS DESTACADAS: DISEÑO Y MODELO -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div class="bg-white border-t-4 border-t-navy border border-borderSubtle rounded-2xl p-6 shadow-sm">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-navy">Diseño Experimental Sugerido</span>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-navy">Diseño / Enfoque Detectado</span>
                 <h3 class="font-serif text-2xl font-bold text-navy mt-2 leading-snug">${diag.design}</h3>
                 <div class="mt-4 pt-3 border-t border-slate-100 text-sm text-slate-700">
                   <strong class="text-navy">Pruebas posteriores:</strong> ${diag.postHoc}.
@@ -1876,7 +2090,6 @@ summary(datos)
               </div>
             </div>
 
-            <!-- 2. ANÁLISIS IA DE NOTAS ADICIONALES -->
             ${hasNotes ? `
               <section class="bg-white border border-emerald-300 rounded-2xl p-6 shadow-sm space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1884,29 +2097,26 @@ summary(datos)
                     <span class="text-2xl">🤖</span>
                     <div>
                       <span class="text-xs font-extrabold uppercase tracking-wider text-forest">Complemento Inteligente</span>
-                      <h3 class="font-serif text-xl font-bold text-navy">Análisis IA de tus notas adicionales</h3>
+                      <h3 class="font-serif text-xl font-bold text-navy">Análisis de tus notas adicionales</h3>
                     </div>
                   </div>
                   <button type="button" onclick="runAiNotesAnalysis()" ${state.aiAnalysisLoading ? 'disabled' : ''}
                     class="px-4 py-2.5 rounded-xl bg-navy text-white text-xs sm:text-sm font-bold hover:bg-navyLight disabled:opacity-60 shrink-0">
-                    ${state.aiAnalysisLoading ? 'Analizando notas...' : (state.aiAnalysisResult ? 'Re-analizar notas' : 'Analizar mis notas con IA')}
+                    ${state.aiAnalysisLoading ? 'Analizando...' : (state.aiAnalysisResult ? 'Re-analizar notas' : 'Analizar notas')}
                   </button>
                 </div>
-                <div class="text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3.5 italic">
-                  "${escapeHtml(state.answers.q4_notes)}"
-                </div>
+                <div class="text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3.5 italic">"${escapeHtml(state.answers.q4_notes)}"</div>
                 ${state.aiAnalysisResult ? `
                   <div class="bg-forestSoft border border-emerald-200 rounded-xl p-4 text-sm text-ink space-y-2 leading-relaxed">
-                    <div class="text-xs font-bold uppercase tracking-wider text-forest">Recomendación generada (${state.aiAnalysisResult.source}):</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-forest">Recomendación (${state.aiAnalysisResult.source}):</div>
                     <div class="whitespace-pre-line">${escapeHtml(state.aiAnalysisResult.text)}</div>
                   </div>
                 ` : ''}
               </section>
             ` : ''}
 
-            <!-- 3. ALERTAS PEDAGÓGICAS -->
             <div>
-              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">Alertas Metodológicas (${alerts.length})</h4>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">Alertas y Notas Metodológicas (${alerts.length})</h4>
               ${alerts.length ? `
                 <div class="space-y-3">
                   ${alerts.map(al => {
@@ -1920,12 +2130,11 @@ summary(datos)
                 </div>
               ` : `
                 <div class="bg-forestSoft border border-emerald-200 text-forest rounded-xl p-4 text-sm font-semibold">
-                  ✅ No se detectaron banderas rojas críticas en la configuración actual de tu experimento.
+                  ✅ No se detectaron banderas rojas críticas en la configuración actual.
                 </div>
               `}
             </div>
 
-            <!-- 4. METODOLOGÍA PROPUESTA (SIN GRADO ACADÉMICO + FUTURO/PASADO + PDF) -->
             <section id="printable-methodology" class="bg-white border border-borderSubtle rounded-2xl p-6 shadow-sm space-y-5">
               <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-borderSubtle no-print">
                 <div>
@@ -1939,67 +2148,36 @@ summary(datos)
                   </button>
                   <button type="button" onclick="setMethodologyTense('past')"
                     class="px-3.5 py-2 rounded-lg text-xs font-bold transition-colors ${!isFuture ? 'bg-navy text-white shadow-sm' : 'text-slate-600 hover:text-navy'}">
-                    Tiempo Pasado (Investigación realizada)
+                    Tiempo Pasado (Tesis / Artículo)
                   </button>
                 </div>
               </div>
 
               <div id="methodology-text" class="whitespace-pre-line font-serif text-[16.5px] leading-relaxed text-ink bg-slate-50/90 p-6 rounded-xl border border-borderSubtle">${methText}</div>
 
-              ${isExperimentalActive() ? `
-                <div>
-                  <h4 class="text-sm font-bold text-navy mb-2">Tabla resumen de ${escapeHtml(state.config.factor1Name || 'Tratamientos')}</h4>
-                  <div class="overflow-x-auto border border-borderSubtle rounded-xl">
-                    <table class="w-full text-sm text-left border-collapse">
-                      <thead>
-                        <tr class="bg-navy text-white text-xs uppercase">
-                          <th class="px-3.5 py-2 w-14 text-center">No.</th>
-                          <th class="px-3.5 py-2 w-36">Nivel / Código</th>
-                          <th class="px-3.5 py-2">Descripción detallada</th>
-                        </tr>
-                      </thead>
-                      <tbody class="divide-y divide-slate-200 bg-white">
-                        ${state.config.factor1Levels.map((lv, idx) => `
-                          <tr>
-                            <td class="px-3.5 py-2 text-center font-bold text-slate-500">${idx + 1}</td>
-                            <td class="px-3.5 py-2 font-mono font-bold text-navy">${escapeHtml(lv.code || `T${idx}`)}</td>
-                            <td class="px-3.5 py-2 text-slate-700">${escapeHtml(lv.desc || '—')}</td>
-                          </tr>
-                        `).join('')}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              ` : ''}
-
               <div class="flex flex-wrap items-center justify-end gap-3 pt-2 no-print">
                 <button type="button" onclick="window.print()"
                   class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-navy text-sm font-bold hover:bg-slate-50">
                   🖨️ Imprimir / Guardar PDF
                 </button>
-                <button type="button" onclick="copyTextToClipboard(document.getElementById('methodology-text').innerText, 'Metodología copiada al portapapeles')"
+                <button type="button" onclick="copyTextToClipboard(document.getElementById('methodology-text').innerText, 'Metodología copiada')"
                   class="px-5 py-2.5 rounded-xl bg-navy text-white text-sm font-bold hover:bg-navyLight">
                   📋 Copiar metodología
                 </button>
               </div>
             </section>
 
-            <!-- 5. PLANTILLA EXCEL PROTEGIDA -->
             <section class="bg-white border border-borderSubtle rounded-2xl p-6 shadow-sm space-y-4">
               <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                   <span class="text-xs font-extrabold uppercase tracking-wider text-forest">Base de Datos Tidy Data</span>
-                  <h3 class="font-serif text-2xl font-bold text-navy">Plantilla Excel Blindada (${getExcelDownloadFilename()})</h3>
-                  <p class="text-sm text-slate-600 mt-0.5"><strong>${rows.length} filas</strong> prellenadas · 3 hojas: <strong>Datos</strong> (protegida), <strong>Diccionario</strong> e <strong>Instrucciones</strong>.</p>
+                  <h3 class="font-serif text-2xl font-bold text-navy">Plantilla Excel Protegida (${getExcelDownloadFilename()})</h3>
+                  <p class="text-sm text-slate-600 mt-0.5"><strong>${rows.length} filas</strong> prellenadas · 3 hojas: <strong>Datos</strong>, <strong>Diccionario</strong> e <strong>Instrucciones</strong>.</p>
                 </div>
                 <button type="button" onclick="downloadProtectedExcel()"
                   class="px-5 py-3 rounded-xl bg-forest text-white text-sm font-bold hover:bg-forestMid shrink-0 shadow-sm">
                   ⬇️ Descargar Plantilla Excel (.xlsx)
                 </button>
-              </div>
-
-              <div class="bg-amberSoft border border-amber-300 rounded-xl p-4 text-sm text-amberWarm">
-                <strong>Regla de captura:</strong> Captura únicamente valores numéricos dentro de las celdas <strong>amarillas</strong>. Las columnas grises y el área exterior están bloqueadas para no romper la estructura del análisis.
               </div>
 
               <div class="overflow-x-auto border border-borderSubtle rounded-xl">
@@ -2021,7 +2199,6 @@ summary(datos)
                   </tbody>
                 </table>
               </div>
-              <p class="text-xs text-slate-500">Mostrando las primeras ${previewRows.length} de ${rows.length} filas. Cuando captures tus datos, pasa al <strong>Paso 6</strong> para validar tu archivo y enviarlo al asesor.</p>
             </section>
           </div>
         `;
@@ -2032,7 +2209,7 @@ summary(datos)
         const diag = computeDiagnosis();
         const audit = state.excelAuditResult;
 
-        const msgText = `Hola Dr. ${ADVISOR_CONTACT.name},\n\nLe envío mi plantilla Excel generada y validada en RStat:\n• Tesista: ${state.student.name || 'No especificado'}\n• Tesis: ${state.student.thesisTitle || 'No especificado'}\n• Diseño: ${diag.design}\n• Modelo sugerido: ${diag.modelPlanA}\n• Archivo: ${audit ? audit.fileName : getExcelDownloadFilename()}\n\n(Adjunto el archivo Excel en este mensaje).`;
+        const msgText = `Hola Dr. ${ADVISOR_CONTACT.name},\n\nLe envío mi plantilla Excel generada en RStat:\n• Tesista: ${state.student.name || 'No especificado'}\n• Institución: ${state.student.institution || 'No especificada'}\n• Tesis: ${state.student.thesisTitle || 'No especificado'}\n• Diseño: ${diag.design}\n• Modelo sugerido: ${diag.modelPlanA}\n• Archivo: ${audit ? audit.fileName : getExcelDownloadFilename()}\n\n(Adjunto el archivo Excel en este mensaje).`;
         const waUrl = `${ADVISOR_CONTACT.whatsappUrl}?text=${encodeURIComponent(msgText)}`;
         const mailUrl = `mailto:${ADVISOR_CONTACT.email}?subject=${encodeURIComponent(`Base de datos RStat - ${state.student.name || 'Tesista'}`)}&body=${encodeURIComponent(msgText)}`;
 
@@ -2062,7 +2239,7 @@ summary(datos)
                   <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Acceso Exclusivo</span>
                   <h3 class="font-serif text-xl font-bold text-navy">Espacio Reservado del Asesor</h3>
                   <p class="text-sm text-slate-600 leading-relaxed">
-                    <strong>Acceso exclusivo del asesor:</strong> desbloquea el generador de <strong>Script completo en RStudio con gráficos ggplot2</strong> y el <strong>Script de auditoría rápida de bases de datos Excel</strong>.
+                    <strong>Al ingresar el PIN se desbloquean 2 herramientas:</strong> (1) <strong>Script completo de RStudio</strong> con instalación automática de dependencias, selección interactiva de archivo (<code class="font-mono text-xs bg-slate-100 px-1 rounded">file.choose()</code>) y gráficos <code class="font-mono text-xs bg-slate-100 px-1 rounded">ggplot2</code>; y (2) <strong>Script de auditoría rápida de Excel en R</strong>.
                   </p>
                 </div>
               </div>
@@ -2098,7 +2275,7 @@ summary(datos)
                 <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-borderSubtle">
                   <button type="button" onclick="setAdvisorTab('analysis')"
                     class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${isAnalysis ? 'bg-navy text-white' : 'text-slate-600 hover:text-navy'}">
-                    1. Script Análisis + Gráficos ggplot2
+                    1. Script Completo RStudio + ggplot2
                   </button>
                   <button type="button" onclick="setAdvisorTab('audit')"
                     class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${!isAnalysis ? 'bg-navy text-white' : 'text-slate-600 hover:text-navy'}">
@@ -2109,7 +2286,7 @@ summary(datos)
                 <div class="flex gap-2">
                   <button type="button" onclick="copyTextToClipboard(document.getElementById('advisor-r-code').innerText, 'Código R copiado')"
                     class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-navy text-xs font-bold hover:bg-slate-50">
-                    Copiar código
+                    Copiar Script
                   </button>
                   <button type="button" onclick="downloadTextFile(document.getElementById('advisor-r-code').innerText, '${fname}')"
                     class="px-4 py-2 rounded-xl bg-forest text-white text-xs font-bold hover:bg-forestMid">
@@ -2125,12 +2302,11 @@ summary(datos)
 
         html += `
           <div class="space-y-8">
-            <!-- VERIFICADOR DE EXCEL Y ENVÍO -->
             <section class="bg-white border border-borderSubtle rounded-2xl p-6 shadow-sm space-y-5">
               <div>
                 <span class="text-xs font-extrabold uppercase tracking-wider text-forest">Validación de Base de Datos</span>
                 <h3 class="font-serif text-2xl font-bold text-navy mt-1">1. Sube tu plantilla Excel capturada para auditarla</h3>
-                <p class="text-sm text-slate-600 mt-1">Comprobaremos que no existan textos en columnas numéricas ni filas alteradas antes de enviarla al asesor.</p>
+                <p class="text-sm text-slate-600 mt-1">Comprobaremos que no existan textos en columnas numéricas ni filas alteradas antes de enviarla.</p>
               </div>
 
               <label for="excel-audit-input"
@@ -2140,13 +2316,12 @@ summary(datos)
                 class="block border-2 border-dashed border-slate-300 hover:border-forest bg-slate-50 hover:bg-forestSoft/40 rounded-2xl p-7 text-center cursor-pointer transition-colors">
                 <div class="text-3xl mb-2">📂</div>
                 <span class="text-base font-bold text-navy block">Arrastra aquí tu archivo .xlsx o haz clic para seleccionarlo</span>
-                <span class="text-xs text-slate-500 block mt-1">Auditoría instantánea en tu navegador con ExcelJS</span>
+                <span class="text-xs text-slate-500 block mt-1">Validación instantánea en tu navegador con ExcelJS</span>
                 <input id="excel-audit-input" type="file" accept=".xlsx" class="hidden" onchange="handleExcelUpload(this.files[0])" />
               </label>
 
               ${auditHtml}
 
-              <!-- Tarjeta de contacto del asesor -->
               <div class="pt-5 border-t border-borderSubtle">
                 <h4 class="text-base font-bold text-navy mb-1">2. Enviar archivo al asesor estadístico</h4>
                 <p class="text-sm text-slate-600 mb-4"><strong>Dr. ${ADVISOR_CONTACT.name}</strong> · ${ADVISOR_CONTACT.degree}</p>
@@ -2168,11 +2343,9 @@ summary(datos)
                     <span class="px-3 py-1.5 rounded-lg bg-white/15 text-xs font-bold shrink-0">Redactar →</span>
                   </a>
                 </div>
-                <p class="text-xs text-slate-500 mt-3">* El mensaje se precarga con tu resumen de diseño; solo recuerda adjuntar el archivo <strong>.xlsx</strong> validado.</p>
               </div>
             </section>
 
-            <!-- ESPACIO RESERVADO DEL ASESOR -->
             ${advisorBlock}
           </div>
         `;
@@ -2186,6 +2359,14 @@ summary(datos)
        ========================================================================= */
     window.selectAnswer = function(key, val) {
       state.answers[key] = val;
+      if (key === 'q12_approach') {
+        if (val === 'observacional') {
+          if (state.config.factor1Name === 'Tratamiento') state.config.factor1Name = 'Grupo';
+        } else {
+          if (state.answers.q21_factors === '0') state.answers.q21_factors = '1';
+          if (state.config.factor1Name === 'Grupo') state.config.factor1Name = 'Tratamiento';
+        }
+      }
       renderWorkspace();
     };
 
@@ -2217,7 +2398,7 @@ summary(datos)
     window.updateReps = function(val) {
       let n = parseInt(val, 10);
       if (isNaN(n) || n < 1) n = 1;
-      if (n > 100) n = 100;
+      if (n > 500) n = 500;
       state.answers.q33_reps = n;
       renderChrome();
     };
@@ -2229,18 +2410,18 @@ summary(datos)
 
     window.updateFactorCount = function(factorNum, val) {
       let n = parseInt(val, 10);
-      if (isNaN(n) || n < 1) n = 1;
+      if (isNaN(n) || n < 2) n = 2;
       if (n > 30) n = 30;
       const isF1 = factorNum === 1;
       const countKey = isF1 ? 'factor1Count' : 'factor2Count';
       const levelsKey = isF1 ? 'factor1Levels' : 'factor2Levels';
-      const prefix = isF1 ? 'T' : 'B';
+      const prefix = isF1 ? (isObservational() ? 'G' : 'T') : 'B';
 
       state.config[countKey] = n;
       const current = state.config[levelsKey];
       if (n > current.length) {
         for (let i = current.length; i < n; i++) {
-          current.push({ code: `${prefix}${i}`, desc: '' });
+          current.push({ code: `${prefix}${i + (prefix === 'T' ? 0 : 1)}`, desc: '' });
         }
       } else if (n < current.length) {
         state.config[levelsKey] = current.slice(0, n);
@@ -2316,7 +2497,6 @@ summary(datos)
       renderWorkspace();
     };
 
-    // Menú móvil y reinicio
     const sidebar = document.getElementById('left-sidebar');
     const overlay = document.getElementById('mobile-overlay');
     function openMobileMenu() {
@@ -2336,7 +2516,6 @@ summary(datos)
       showToast('Cuestionario reiniciado.', 'info');
     });
 
-    // Inicialización
     renderWorkspace();
   </script>
 </body>
